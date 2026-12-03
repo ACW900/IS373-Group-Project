@@ -161,6 +161,14 @@ class Server(unittest.TestCase):
         data = json.loads(self.get("/api/search?q=optimization")[2])
         self.assertEqual(data["keyword"][0]["source_id"], "sample")
 
+    def test_page_assets_are_served(self):
+        page = self.get("/")[2]
+        for asset, ctype in (("/static/style.css", "text/css"), ("/static/app.js", "javascript")):
+            self.assertIn(asset, page)
+            status, got, _ = self.get(asset)
+            self.assertEqual(status, 200)
+            self.assertIn(ctype, got)
+
     def test_page_and_traversal_guard(self):
         self.assertIn("AI Job Finder", self.get("/")[2])
         with self.assertRaises(urllib.error.HTTPError) as ctx:

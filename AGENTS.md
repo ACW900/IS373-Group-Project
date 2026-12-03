@@ -41,7 +41,8 @@ coverage/
     gemini.py             Gemini REST client (embeddings, generation); not used yet
     store.py              SQLite embedding cache keyed by text hash; not used yet
     config.py             settings; reads the Gemini key from GEMINI_API_KEY_FILE or .env
-  static/index.html       the page (plain HTML/CSS/JS, dark blue theme, no libraries)
+  static/                 the page: index.html (layout), style.css (blue/sage/white theme tokens in :root),
+                          app.js (search, status, results); plain HTML/CSS/JS, no libraries
   data/sources/           imported source files (empty)
   tests/                  unittest suite + fake_gemini.py; sample_sources/ is synthetic test data
   Dockerfile, compose.yaml, DEPLOY.md
@@ -61,6 +62,8 @@ student input (target role + resume)
        compare (#8)  resume skills vs. skills asked for in the matching postings
        report  (#8)  coverage score, covered skills, gaps with quotes and links
 ```
+
+**Page:** the results section already has panels for matching postings, skill coverage and skill gaps with "coming soon" empty states. #8 fills those panels (render functions in `static/app.js`); reuse the colour variables in `style.css` instead of adding new colours.
 
 The engine in `glassbox/` stays reusable and unchanged where possible. Put new code in new modules under `coverage/` and keep `app.py` thin.
 
