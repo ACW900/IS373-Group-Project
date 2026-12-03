@@ -158,4 +158,4 @@ python3 app.py                                  # http://localhost:8000
 python3 -m unittest discover -s tests -v        # no key or internet needed
 ```
 
-Merging to `main` runs CI, which publishes `ghcr.io/acw900/is373-group-project:prod`. Dylan then runs `docker compose pull && up -d` on the droplet (see [coverage/DEPLOY.md](coverage/DEPLOY.md)). Agents never deploy.
+Merging to `main` runs CI, which publishes `ghcr.io/acw900/is373-group-project:prod`. A systemd timer on the droplet picks it up within about 5 minutes (see [coverage/DEPLOY.md](coverage/DEPLOY.md#automatic-updates-systemd-timer)). **So a merge to `main` is a production deploy:** only merge reviewed PRs with green CI. Agents never deploy or touch the droplet.
