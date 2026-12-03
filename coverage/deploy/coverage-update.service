@@ -1,0 +1,17 @@
+# Pulls the latest published Coverage image and restarts the container only if it changed.
+# Installed to /etc/systemd/system/ on the droplet and run by coverage-update.timer (see ../DEPLOY.md).
+[Unit]
+Description=Update Coverage (coverage.trifffling.com) to the latest published image
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/coverage-checker
+# Downloads only if the :prod tag points at a new image.
+ExecStart=/usr/bin/docker compose pull --quiet prod
+# Recreates the container only when the image changed; otherwise does nothing.
+ExecStart=/usr/bin/docker compose up -d prod
+# Removes old, unused Coverage images so the disk doesn't fill up. Touches no other app's images.
+ExecStartPost=/usr/bin/docker image prune -f --filter label=org.opencontainers.image.source=https://github.com/ACW900/IS373-Group-Project

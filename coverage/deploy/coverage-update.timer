@@ -1,0 +1,12 @@
+# Runs coverage-update.service every 5 minutes. Installed to /etc/systemd/system/ (see ../DEPLOY.md).
+[Unit]
+Description=Check for a new Coverage image every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=30s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
