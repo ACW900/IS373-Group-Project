@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Common Exam Note Coverage Checker: foundation server.
+"""Coverage (AI job finder): foundation server.
 
 Run `python3 app.py` and open http://localhost:8000
 
 This is the foundation build (issue #1). It imports every .md/.txt file in the
 sources folder, splits them into traceable passages with the glass-box engine,
 and offers a side-by-side keyword (BM25) vs. TF-IDF passage search.
-Coverage matching, the gap report and the review step are NOT built yet.
+Job posting fetch, skill coverage, the gap report and the harness are NOT built yet.
 
 Standard library only: no pip install needed. No Gemini calls are made yet.
 """
@@ -53,7 +53,7 @@ class Index:
             "passage_count": len(self.passages),
             "has_key": settings.has_key,
             "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search"],
-            "planned": ["exam topic list", "coverage matching", "gap report", "review step"],
+            "planned": ["job posting fetch (Greenhouse)", "skill coverage", "gap report", "harness + run log"],
         }
 
     def search(self, query: str, k: int = 5) -> dict:
@@ -143,7 +143,7 @@ def main() -> int:
     INDEX = build_index(SOURCES)
     print(f"Imported {len(INDEX.documents)} sources → {len(INDEX.passages)} passages from {SOURCES}")
     server = serve()
-    print(f"\n  Coverage Checker running →  http://localhost:{settings.port}\n  (Ctrl+C to stop)\n")
+    print(f"\n  Coverage running →  http://localhost:{settings.port}\n  (Ctrl+C to stop)\n")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

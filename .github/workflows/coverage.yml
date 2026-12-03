@@ -1,4 +1,4 @@
-name: Coverage Checker CI / CD
+name: Coverage CI / CD
 
 # Test → build one image → smoke-test that exact image → (main only) push it to GitHub's
 # container registry with the workflow's own GITHUB_TOKEN, so no personal token is stored here.
@@ -64,7 +64,7 @@ jobs:
           echo "$body" | grep -q "\"commit\": \"${{ github.sha }}\""
           curl -fsS http://127.0.0.1:18094/api/status | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["passage_count"]); assert s["passage_count"] > 0'
           curl -fsS "http://127.0.0.1:18094/api/search?q=chain%20rule" | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["keyword"][0]["source_id"] == "sample"'
-          curl -fsS http://127.0.0.1:18094/ | grep -q "Coverage Checker"
+          curl -fsS http://127.0.0.1:18094/ | grep -q "AI Job Finder"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18094/nope)" = "404"
           test "$(docker inspect -f '{{.Config.User}}' smoke)" = "10001:10001"
 

@@ -162,7 +162,7 @@ class Server(unittest.TestCase):
         self.assertEqual(data["keyword"][0]["source_id"], "sample")
 
     def test_page_and_traversal_guard(self):
-        self.assertIn("Coverage Checker", self.get("/")[2])
+        self.assertIn("AI Job Finder", self.get("/")[2])
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.get("/static/../app.py")
         self.assertEqual(ctx.exception.code, 404)
