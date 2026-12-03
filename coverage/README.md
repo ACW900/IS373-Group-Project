@@ -1,0 +1,56 @@
+# Coverage Checker (IS373 group project)
+
+The app for our group project. Right now it's a **foundation**: it imports our own source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF passage search side by side. The coverage report, gap list and review step are **planned**. We build them together through GitHub issues.
+
+- **Hosted:** https://coverage.trifffling.com (deployed by CI, see [DEPLOY.md](DEPLOY.md))
+- **Standard-library Python only.** No `pip install`, no model downloads.
+- **No Gemini calls yet.** The Gemini client is included for later vector matching.
+
+## Our data
+
+Put source files (`.md` or `.txt`) in [`data/sources/`](data/sources/). It ships **empty on purpose**: none of the individual app's course handouts or club fixtures were copied. Each file becomes one source; its file name (without the extension) is the source ID, and passages get IDs like `n01#3`. Every source must be listed in the group record's source manifest, and synthetic fixtures must say so in the file.
+
+## Run it locally
+
+```bash
+cd coverage
+python3 app.py                                  # http://localhost:8000
+python3 -m unittest discover -s tests -v        # no key or internet needed
+```
+
+## Files
+
+```text
+app.py               web server: /health, /api/status, /api/search, the page
+glassbox/            retrieval engine reused from Dylan's individual app (see Provenance)
+static/index.html    the page (plain HTML/CSS/JS, no libraries)
+data/sources/        our source files (empty for now)
+tests/               unit + server tests; sample_sources/ holds a synthetic test file only
+Dockerfile           image for the droplet
+compose.yaml         production service behind Traefik
+DEPLOY.md            droplet setup and deploy steps
+```
+
+## Provenance
+
+The `glassbox/` engine and `tests/fake_gemini.py` are copied **unchanged** from Dylan Hrusko's individual RAG app, [DylanJHrusko/is373-individual-record](https://github.com/DylanJHrusko/is373-individual-record) at commit `5d511c1` (`rag-glass-box/`, hosted separately at rag.trifffling.com):
+
+| File | What it does |
+|---|---|
+| `chunking.py` | load `.md`/`.txt`, clean, split into passages with stable IDs |
+| `bm25.py` | keyword baseline |
+| `vectors.py` | cosine similarity, TF-IDF vectors, PCA |
+| `gemini.py` | Gemini embeddings / generation over REST (not used yet) |
+| `store.py` | SQLite embedding cache (not used yet) |
+| `config.py` | settings, `.env` and secret-file key loading |
+
+**Not copied:** the chat pipeline, answer generation, knowledge graph, the individual app's page, and all of its data (course handouts, Harbor Club fixtures, SQLite cache).
+
+**New for the group project:** `app.py`, `static/index.html`, `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
+
+## Limits
+
+- Search is exact over every passage; fine for a few hundred passages.
+- TF-IDF only captures word overlap, not meaning. Gemini vector matching comes later.
+- Sources are read at start-up; adding a file needs a redeploy.
+- Text inside sources is shown as text, never executed.

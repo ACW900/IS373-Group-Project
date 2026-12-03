@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Exam Note Coverage Checker</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a1628; --panel: #10203a; --line: #1f3a63; --text: #dbe6f7;
+    --muted: #8aa2c4; --accent: #3d7bea; --accent-hover: #5a92f5; --heading: #9cc2ff;
+  }
+  html { background: var(--bg); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); }
+  h1 { margin-bottom: .2rem; color: var(--heading); }
+  h2, h3 { color: var(--heading); }
+  input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: .3rem; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button:hover { background: var(--accent-hover); }
+  .card { background: var(--panel); }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--line); border-radius: 1rem; font-size: .8rem; margin: .1rem; }
+  .badge.planned { border-style: dashed; color: var(--muted); }
+  form { display: flex; gap: .5rem; margin: 1.5rem 0 1rem; }
+  input { flex: 1; padding: .5rem; font: inherit; }
+  button { padding: .5rem 1rem; font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: .3rem; cursor: pointer; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: .4rem; padding: .6rem .8rem; margin-bottom: .6rem; }
+  .card .id { font: .8rem ui-monospace, monospace; color: var(--muted); }
+  .card p { margin: .3rem 0 0; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<h1>Common Exam Note Coverage Checker</h1>
+<p class="muted">IS373 group project · foundation build. The coverage report and gap list are <strong>planned, not built yet</strong>.</p>
+
+<p id="stages"></p>
+
+<h2>Imported sources</h2>
+<div id="sources" class="muted">Loading…</div>
+
+<h2>Passage search</h2>
+<p class="muted">Compares keyword matching (BM25) with TF-IDF vectors over the imported passages. Every result shows its source ID and passage ID.</p>
+<form id="search">
+  <input id="q" name="q" maxlength="500" placeholder="e.g. chain rule" autocomplete="off">
+  <button>Search</button>
+</form>
+<div class="cols">
+  <section><h3>Keyword (BM25)</h3><div id="keyword"></div></section>
+  <section><h3>TF-IDF vectors</h3><div id="tfidf"></div></section>
+</div>
+
+<p class="muted" id="release"></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+async function loadStatus() {
+  const s = await (await fetch("/api/status")).json();
+  const stages = $("stages");
+  s.built.forEach((b) => stages.append(el("span", "badge", "✓ " + b)));
+  s.planned.forEach((p) => stages.append(el("span", "badge planned", "planned: " + p)));
+  const box = $("sources");
+  box.textContent = "";
+  if (!s.sources.length) { box.textContent = "No sources imported yet."; }
+  else {
+    const t = el("table"); const head = t.insertRow();
+    ["Source ID", "Title", "File", "Passages"].forEach((h) => head.append(el("th", null, h)));
+    s.sources.forEach((src) => { const r = t.insertRow(); [src.id, src.title, src.file, src.passages].forEach((v) => r.insertCell().textContent = v); });
+    box.append(t);
+  }
+  $("release").textContent = `Version ${s.commit.slice(0, 7)} · built ${s.built_at}`;
+}
+
+function render(target, hits) {
+  const box = $(target); box.textContent = "";
+  if (!hits.length) { box.append(el("p", "muted", "No matching passages.")); return; }
+  hits.forEach((h) => {
+    const c = el("div", "card");
+    c.append(el("div", "id", `${h.passage_id} · score ${h.score}` + (h.matched ? ` · matched: ${h.matched.join(", ")}` : "")));
+    c.append(el("p", null, h.text));
+    box.append(c);
+  });
+}
+
+$("search").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await (await fetch("/api/search?q=" + encodeURIComponent($("q").value))).json();
+  render("keyword", r.keyword); render("tfidf", r.tfidf);
+});
+
+loadStatus();
+</script>
+</body>
+</html>

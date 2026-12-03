@@ -1,0 +1,89 @@
+name: Coverage Checker CI / CD
+
+# Test → build one image → smoke-test that exact image → (main only) push it to GitHub's
+# container registry with the workflow's own GITHUB_TOKEN, so no personal token is stored here.
+# The droplet pulls :prod, so GitHub never holds an SSH key to the server. See coverage/DEPLOY.md.
+
+on:
+  pull_request:
+    paths: ["coverage/**", ".github/workflows/coverage.yml"]
+  push:
+    branches: [main]
+    paths: ["coverage/**", ".github/workflows/coverage.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.event_name == 'push' && 'coverage-production' || format('coverage-verify-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+env:
+  IMAGE: ghcr.io/acw900/is373-group-project
+
+jobs:
+  test-build-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: coverage
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Unit tests (no Gemini key; fake Gemini server)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Record build time
+        id: meta
+        run: echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release image once
+        run: |
+          docker build \
+            --build-arg COMMIT_SHA=${{ github.sha }} \
+            --build-arg BUILT_AT=${{ steps.meta.outputs.built_at }} \
+            -t "$IMAGE:sha-${{ github.sha }}" .
+
+      - name: Smoke-test that exact image (production restrictions, sample sources mounted)
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:18094:8000 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges:true \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+            -v "$PWD/tests/sample_sources:/app/data/sources:ro" \
+            "$IMAGE:sha-${{ github.sha }}"
+          for i in $(seq 1 30); do
+            body=$(curl -fsS http://127.0.0.1:18094/health || true)
+            echo "$body" | grep -q '"status": "ok"' && break
+            sleep 1
+          done
+          echo "health: $body"
+          echo "$body" | grep -q "\"commit\": \"${{ github.sha }}\""
+          curl -fsS http://127.0.0.1:18094/api/status | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s["passage_count"]); assert s["passage_count"] > 0'
+          curl -fsS "http://127.0.0.1:18094/api/search?q=chain%20rule" | python3 -c 'import json,sys; r=json.load(sys.stdin); assert r["keyword"][0]["source_id"] == "sample"'
+          curl -fsS http://127.0.0.1:18094/ | grep -q "Coverage Checker"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18094/nope)" = "404"
+          test "$(docker inspect -f '{{.Config.User}}' smoke)" = "10001:10001"
+
+      - name: Show container log on failure
+        if: failure()
+        run: docker logs smoke || true
+
+      - name: Log in to GitHub's container registry (main only, after tests pass)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the tested image (no rebuild) and move :prod
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          docker push "$IMAGE:sha-${{ github.sha }}"
+          docker tag "$IMAGE:sha-${{ github.sha }}" "$IMAGE:prod"
+          docker push "$IMAGE:prod"
+          echo "Published $IMAGE:sha-${{ github.sha }} and :prod" >> "$GITHUB_STEP_SUMMARY"

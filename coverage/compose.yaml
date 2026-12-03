@@ -1,0 +1,51 @@
+# Production on Dylan's droplet. Run from /opt/coverage-checker (see DEPLOY.md).
+# The server's .env holds only non-secret settings (APP_HOST, TRAEFIK_NETWORK).
+# The Gemini key lives in ./secrets/gemini_api_key (owned by UID 10001, mode 400) and is
+# mounted read-only, so it never shows up in `docker inspect` or the container environment.
+# This joins the existing Traefik network next to rag.trifffling.com; it never starts another proxy.
+name: coverage-checker
+
+services:
+  prod:
+    image: ${PROD_IMAGE:-ghcr.io/acw900/is373-group-project:prod}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      GEMINI_API_KEY_FILE: /run/secrets/gemini_api_key
+    secrets:
+      - gemini_api_key
+    volumes:
+      - coverage-data:/data       # persistent data for later features (review marks, caches)
+    ports:
+      - "127.0.0.1:8094:8000"     # loopback only, for checks over SSH; 8092/8093 belong to rag-glass-box
+    networks: [default, hosting]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-hosting-web}
+      # Router and service are named "coverage": reusing "rag" would collide with rag.trifffling.com.
+      traefik.http.routers.coverage.rule: Host(`${APP_HOST:?Set APP_HOST in .env}`)
+      traefik.http.routers.coverage.entrypoints: websecure
+      traefik.http.routers.coverage.service: coverage
+      traefik.http.services.coverage.loadbalancer.server.port: "8000"
+    restart: unless-stopped
+
+secrets:
+  gemini_api_key:
+    file: ./secrets/gemini_api_key
+
+networks:
+  hosting:
+    external: true
+    name: ${TRAEFIK_NETWORK:-hosting-web}
+
+volumes:
+  coverage-data:
