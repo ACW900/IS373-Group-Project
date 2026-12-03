@@ -1,4 +1,4 @@
-# Deploying the Coverage Checker to coverage.trifffling.com
+# Deploying Coverage to coverage.trifffling.com
 
 Same model as Dylan's rag.trifffling.com. GitHub Actions tests the app, builds one image and smoke-tests that exact image. Only on `main` does it push the image to GitHub's container registry as `ghcr.io/acw900/is373-group-project:prod` and `:sha-<commit>`. The droplet pulls the image and Traefik routes HTTPS to it. GitHub never gets an SSH key to the server.
 

@@ -1,4 +1,4 @@
-# Coverage Checker: standard-library Python only, so there is no dependency stage.
+# Coverage (AI job finder): standard-library Python only, so there is no dependency stage.
 # Base image and non-root pattern reused from Dylan's rag-glass-box image.
 FROM python:3.13.15-slim-trixie@sha256:7c61056e61ac89e852de05f3dc6fa51a6dd2181797bceed46aa725dd7cb2cd3b
 
@@ -23,7 +23,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 PORT=8000 \
     COMMIT_SHA=$COMMIT_SHA BUILT_AT=$BUILT_AT
 LABEL org.opencontainers.image.source="https://github.com/ACW900/IS373-Group-Project" \
-      org.opencontainers.image.description="IS373 group project: Common Exam Note Coverage Checker" \
+      org.opencontainers.image.description="IS373 group project: Coverage, an AI job finder" \
       org.opencontainers.image.revision="$COMMIT_SHA" \
       org.opencontainers.image.created="$BUILT_AT"
 

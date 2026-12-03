@@ -1,6 +1,6 @@
-# Coverage Checker (IS373 group project)
+# Coverage: AI job finder (IS373 group project)
 
-The app for our group project. Right now it's a **foundation**: it imports our own source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF passage search side by side. The coverage report, gap list and review step are **planned**. We build them together through GitHub issues.
+The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). Right now it is a **foundation**: it imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side. Fetching postings, skill coverage, the gap report and the harness are **planned** (issues #5–#8).
 
 - **Hosted:** https://coverage.trifffling.com (deployed by CI, see [DEPLOY.md](DEPLOY.md))
 - **Standard-library Python only.** No `pip install`, no model downloads.
