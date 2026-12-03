@@ -2,7 +2,7 @@
 
 **Team:** Alex Wiemer ([ACW900](https://github.com/ACW900)) · Dylan Hrusko ([DylanJHrusko](https://github.com/DylanJHrusko)) · **Course:** IS373, NJIT, Fall 2026
 
-**Stage:** Review 1 (Plan), Nov 17, 2026. Nothing is built yet, so every check below is labeled `planned`.
+**Stage:** Checked Release, updated Dec 3, 2026. A **foundation** of the app is hosted at **https://coverage.trifffling.com** (commit `9f87f47`, `observed hosted`): import, traceable passages and keyword vs. TF-IDF search. The coverage report, gap list and review step are **not built yet** and stay `planned`. The Plan text below is from Nov 17, 2026.
 **Status labels:** `planned` · `observed locally` · `observed in CI` · `observed hosted`. A plan or an expected answer is not an executed test.
 
 **Origin:** this project builds on our IS247 Group 6 concept, a note-sharing platform for classmates (IS247 Group 6: Christian M, Matthew P, Dylan H, Alex W). IS247 covers the user-experience design; this IS373 project builds a working content system from it.
@@ -24,8 +24,8 @@
 | Vector, graph or both | [F](#f-vector-graph-or-both) | vector + keyword baseline |
 | User stories | [G](#g-user-stories) | written, all planned |
 | Evaluation set | [H](#h-evaluation-set) | written before any run |
-| Owner / reviewer split | [I](#i-owner--reviewer-split) | proposed split |
-| Hosting, cost and limits | [J](#j-hosting-cost-and-limits) | planned |
+| Owner / reviewer split | [I](#i-owner--reviewer-split) | proposed split; tracked as issues [#1](https://github.com/ACW900/IS373-Group-Project/issues/1) (done) and [#2](https://github.com/ACW900/IS373-Group-Project/issues/2) (open) |
+| Hosting, cost and limits | [J](#j-hosting-cost-and-limits) | foundation **observed hosted** Dec 3, 2026: [coverage.trifffling.com](https://coverage.trifffling.com) |
 | Peer check + changed / checked / next | [K](#k-peer-check-and-changed--checked--next) | peer check pending |
 
 ---
@@ -154,11 +154,26 @@ Every part has an owner and a **different** reviewer, and we'll link issues and 
 | Hosting + CI (Docker, GitHub Actions, Caddy) | Alex | Dylan | |
 | This record + evaluation set + running H1–H5 | both | both | |
 
+**Actual work so far (Dec 3, 2026).** We changed the split into a few issues each person owns:
+
+| Issue | Owner | Reviewer | Status |
+|---|---|---|---|
+| [#1](https://github.com/ACW900/IS373-Group-Project/issues/1) Glass-box engine + CI/CD + hosting at coverage.trifffling.com | Dylan | Alex | done: [PR #3](https://github.com/ACW900/IS373-Group-Project/pull/3), hosted |
+| [#2](https://github.com/ACW900/IS373-Group-Project/issues/2) Agent support: issues → agent PRs → human review | Alex | Dylan | open |
+
+Hosting + CI moved from Alex to Dylan, because the app runs on Dylan's droplet and reuses his existing pipeline. Alex now owns the agent workflow instead.
+**Review gap:** Dylan merged PR #3 before Alex reviewed it. Alex's review after the merge is pending; we'll link it here.
+
 ---
 
 ### J. Hosting, cost and limits
 
-- **Hosting (planned):** Docker container behind Caddy over HTTPS, deployed through a GitHub Actions pipeline like the one Alex already runs (QA → production, health check, rollback).
+- **Hosting (planned on Nov 17):** Docker container behind Caddy over HTTPS, deployed through a GitHub Actions pipeline like the one Alex already runs (QA → production, health check, rollback).
+- **Hosting (observed hosted, Dec 3, 2026):** we chose Dylan's existing droplet instead. **https://coverage.trifffling.com** runs commit `9f87f47` in a hardened Docker container (non-root, read-only filesystem) behind Traefik over HTTPS, next to Dylan's individual app (rag.trifffling.com, which is separate and unchanged).
+  - **Pipeline:** push to `main` → GitHub Actions runs unit tests, builds one image, smoke-tests that exact image → pushes `ghcr.io/acw900/is373-group-project:prod` using the workflow's own token → the droplet pulls it (`docker compose pull && up -d`). GitHub has no SSH key to the server. Setup: [coverage/DEPLOY.md](coverage/DEPLOY.md).
+  - **Checks:** 18/18 unit tests and the image smoke test (`observed locally` and `observed in CI`: PR run and `main` run both passed); `/health` on the server and publicly returned `"status": "ok"` and `"commit": "9f87f47…"`; the page returned 200 (`observed hosted`).
+  - **Code provenance:** the retrieval engine (`coverage/glassbox/`) is copied unchanged from Dylan's individual app at commit `5d511c1`, **without its data**. See [coverage/README.md](coverage/README.md#provenance).
+  - **Not yet:** no sources imported (`sources: 0`), no Gemini key in use, no coverage report, gaps or review step.
 - **Cost:** no AI generation at first, so the only cost is embeddings for about 50 short passages, which is small and can run on a free tier or a small local model. We'll log real usage instead of guessing.
 - **Limits:** import and review controls are admin-only; the public page is read-only. Fixtures are small on purpose. Any instructions written inside a note are treated as text, not commands.
 
@@ -175,6 +190,11 @@ Every part has an owner and a **different** reviewer, and we'll link issues and 
 **Checked (actually done):** we reviewed this plan together on Nov 17, 2026. Nothing has been run yet.
 **Next:** write the fixtures, confirm the owner/reviewer split as GitHub issues, and build the first import → match → gap report path for **Build, Nov 24**.
 
-**Help received:** Claude (an AI assistant) helped Alex prepare the meeting agenda and drafted this record from our decisions, including the synthetic fixture design and the evaluation cases. Claude also helped Dylan word Idea 2 and its case and limits in Section A from Dylan's own idea; Dylan reviewed the text.
+**Update, Dec 3, 2026 (Checked Release)**
+**Changed:** we're using Dylan's glass-box retrieval engine as the base, without its data, and simplified it so we build the coverage features ourselves. We set up CI/CD to GitHub's container registry and hosted the foundation at coverage.trifffling.com. We cut the split down to two issues (#1 Dylan, #2 Alex), and moved hosting + CI to Dylan.
+**Checked (actually done):** unit tests and the image smoke test passed locally and in CI; the hosted `/health` and page were checked (see J). We missed the Build milestone (Nov 24). The fixtures (C), stories (G) and evaluation H1–H5 (H) **have not been run** and stay `planned`.
+**Next:** Alex finishes #2 (agent workflow, branch protection) and reviews PR #3 after the merge; then we add the T01 and N01–N04 fixtures to `coverage/data/sources/` and build matching → coverage report → gaps → review, each as an issue with an owner and a different reviewer, before **Improve, Dec 10**.
+
+**Help received:** Claude (an AI assistant) helped Alex prepare the meeting agenda and drafted this record from our decisions, including the synthetic fixture design and the evaluation cases. Claude also helped Dylan word Idea 2 and its case and limits in Section A from Dylan's own idea; Dylan reviewed the text. On Dec 3, 2026, Claude (in Claude Code) worked for Dylan: it wrote issues #1 and #2, wrote the PR #3 code (app, tests, Dockerfile, compose, CI workflow), ran the tests and the local Docker smoke test, built the deploy command that Dylan ran on his droplet (Dylan typed his own passphrase and sudo password), checked the hosted URL, and drafted this update.
 
 </details>
