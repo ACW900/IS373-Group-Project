@@ -4,96 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coverage: AI Job Finder</title>
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #0a1628; --panel: #10203a; --line: #1f3a63; --text: #dbe6f7;
-    --muted: #8aa2c4; --accent: #3d7bea; --accent-hover: #5a92f5; --heading: #9cc2ff;
-  }
-  html { background: var(--bg); }
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); }
-  h1 { margin-bottom: .2rem; color: var(--heading); }
-  h2, h3 { color: var(--heading); }
-  input { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: .3rem; }
-  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  button:hover { background: var(--accent-hover); }
-  .card { background: var(--panel); }
-  .muted { color: var(--muted); }
-  .badge { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--line); border-radius: 1rem; font-size: .8rem; margin: .1rem; }
-  .badge.planned { border-style: dashed; color: var(--muted); }
-  form { display: flex; gap: .5rem; margin: 1.5rem 0 1rem; }
-  input { flex: 1; padding: .5rem; font: inherit; }
-  button { padding: .5rem 1rem; font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: .3rem; cursor: pointer; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
-  .card { border: 1px solid var(--line); border-radius: .4rem; padding: .6rem .8rem; margin-bottom: .6rem; }
-  .card .id { font: .8rem ui-monospace, monospace; color: var(--muted); }
-  .card p { margin: .3rem 0 0; white-space: pre-wrap; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
-</style>
+<meta name="description" content="Coverage matches current job postings to your resume and shows your skill coverage and gaps, with every claim linked to its posting.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232556a6'/%3E%3Cpath d='M9 17l4 4 10-10' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<h1>Coverage: AI Job Finder</h1>
-<p class="muted">IS373 group project · foundation build. Fetching job postings, skill coverage and the gap report are <strong>planned, not built yet</strong>.</p>
 
-<p id="stages"></p>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Coverage home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#2556a6"/>
+        <circle cx="16" cy="16" r="9" fill="none" stroke="#8fae9b" stroke-width="3"/>
+        <path d="M16 7a9 9 0 0 1 9 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      Coverage
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#find">Find jobs</a>
+      <a href="#how">How it works</a>
+      <a href="#sources">Sources</a>
+      <a href="#status">Build status</a>
+    </nav>
+    <span class="pill">Preview · in development</span>
+  </div>
+</header>
 
-<h2>Imported sources</h2>
-<div id="sources" class="muted">Loading…</div>
+<main>
+  <div class="hero" id="find">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">AI job finder</p>
+        <h1>See which jobs fit, and <em>which skills you're missing</em>.</h1>
+        <p class="lead">Coverage reads current postings from company career boards, matches them to your target role and resume, and shows your skill coverage and gaps. Every claim links to the posting it came from.</p>
+        <ul class="trust">
+          <li><span class="check" aria-hidden="true">✓</span><span>Only official job APIs, never scraped job boards</span></li>
+          <li><span class="check" aria-hidden="true">✓</span><span>Every match quotes the posting and links to the original</span></li>
+          <li><span class="check" aria-hidden="true">✓</span><span>Says "not stated in the posting" instead of guessing</span></li>
+        </ul>
+      </div>
 
-<h2>Passage search</h2>
-<p class="muted">Compares keyword matching (BM25) with TF-IDF vectors over the imported passages. Every result shows its source ID and passage ID.</p>
-<form id="search">
-  <input id="q" name="q" maxlength="500" placeholder="e.g. chain rule" autocomplete="off">
-  <button>Search</button>
-</form>
-<div class="cols">
-  <section><h3>Keyword (BM25)</h3><div id="keyword"></div></section>
-  <section><h3>TF-IDF vectors</h3><div id="tfidf"></div></section>
-</div>
+      <form class="card search-card" id="search-form" autocomplete="off">
+        <h2>Start a search</h2>
+        <div class="field">
+          <label for="role">Target role</label>
+          <input id="role" name="role" type="text" maxlength="200" placeholder="e.g. junior data engineer" required>
+        </div>
+        <div class="field">
+          <label for="resume">Your resume <span class="muted">(optional)</span></label>
+          <textarea id="resume" name="resume" maxlength="20000" placeholder="Paste your resume text to see skill coverage and gaps."></textarea>
+          <span class="hint">Skill coverage and gaps are coming soon. Your resume isn't sent anywhere yet.</span>
+        </div>
+        <button class="btn" type="submit" id="search-btn">Find matching jobs</button>
+        <p class="privacy"><span aria-hidden="true">🔒</span> Nothing you paste here is stored.</p>
+      </form>
+    </div>
+  </div>
 
-<p class="muted" id="release"></p>
+  <section id="results" aria-live="polite">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Your results</h2>
+        <p id="results-sub">Enter a target role above to see matching postings.</p>
+      </div>
+      <div class="results-grid">
+        <div class="card panel">
+          <h3>Matching postings</h3>
+          <p class="sub">Ranked by keyword match (BM25). Meaning-based ranking comes later.</p>
+          <div id="matches">
+            <div class="empty"><strong>No search yet</strong>Your best-matching postings will appear here, each with its company, title and a link to the original.</div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="card panel">
+            <h3>Skill coverage</h3>
+            <p class="sub">Skills your resume shows ÷ skills these postings ask for</p>
+            <div class="meter">
+              <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="track" cx="18" cy="18" r="15.5" fill="none" stroke-width="4"/>
+                <circle class="value" cx="18" cy="18" r="15.5" fill="none" stroke-width="4" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/>
+              </svg>
+              <div>
+                <div class="big">—</div>
+                <div class="small muted">Coming soon</div>
+              </div>
+            </div>
+          </div>
+          <div class="card panel">
+            <h3>Skill gaps</h3>
+            <p class="sub">Skills these postings ask for that your resume doesn't show</p>
+            <div class="empty"><strong>Coming soon</strong>Each gap will name the postings that ask for it and quote their words.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  <section class="alt" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>An AI harness runs the search step by step on a RAG data layer, and checks every result before it reaches you.</p>
+      </div>
+      <div class="steps">
+        <div class="card step"><h3>Fetch</h3><p>Pulls current postings from approved company career boards, removes duplicates, and keeps each posting's link and date.</p></div>
+        <div class="card step"><h3>Search</h3><p>Finds the postings that best fit your target role, down to the exact passages.</p></div>
+        <div class="card step"><h3>Compare</h3><p>Lines up the skills those postings ask for against the skills your resume shows.</p></div>
+        <div class="card step"><h3>Report</h3><p>Shows your coverage score and gaps, each backed by a quote and a link.</p></div>
+      </div>
+      <div class="guardrails"><strong>Guardrails:</strong> approved sources only · a limit on tool calls per search · every claim quotes a posting · no guessing.</div>
+    </div>
+  </section>
 
-async function loadStatus() {
-  const s = await (await fetch("/api/status")).json();
-  const stages = $("stages");
-  s.built.forEach((b) => stages.append(el("span", "badge", "✓ " + b)));
-  s.planned.forEach((p) => stages.append(el("span", "badge planned", "planned: " + p)));
-  const box = $("sources");
-  box.textContent = "";
-  if (!s.sources.length) { box.textContent = "No sources imported yet."; }
-  else {
-    const t = el("table"); const head = t.insertRow();
-    ["Source ID", "Title", "File", "Passages"].forEach((h) => head.append(el("th", null, h)));
-    s.sources.forEach((src) => { const r = t.insertRow(); [src.id, src.title, src.file, src.passages].forEach((v) => r.insertCell().textContent = v); });
-    box.append(t);
-  }
-  $("release").textContent = `Version ${s.commit.slice(0, 7)} · built ${s.built_at}`;
-}
+  <section id="sources">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Where the data comes from</h2>
+        <p>Coverage only uses official job APIs that companies and the government publish for this purpose.</p>
+      </div>
+      <div class="sources">
+        <div class="card source"><h3>Greenhouse Job Board API</h3><p>Published postings from company career boards.</p><span class="tag sage">First source</span></div>
+        <div class="card source"><h3>Lever Postings API</h3><p>Published postings for companies that hire through Lever.</p><span class="tag">Planned</span></div>
+        <div class="card source"><h3>USAJOBS API</h3><p>Federal IT and data roles.</p><span class="tag">Planned</span></div>
+      </div>
+      <ul class="rules">
+        <li><span class="check" aria-hidden="true">✓</span>No scraping of LinkedIn, Indeed or other job boards</li>
+        <li><span class="check" aria-hidden="true">✓</span>Short quotes and links, not reposted job descriptions</li>
+        <li><span class="check" aria-hidden="true">✓</span>Text inside a posting is treated as data, never as instructions</li>
+        <li><span class="check" aria-hidden="true">✓</span>Nothing you paste is stored</li>
+      </ul>
+    </div>
+  </section>
 
-function render(target, hits) {
-  const box = $(target); box.textContent = "";
-  if (!hits.length) { box.append(el("p", "muted", "No matching passages.")); return; }
-  hits.forEach((h) => {
-    const c = el("div", "card");
-    c.append(el("div", "id", `${h.passage_id} · score ${h.score}` + (h.matched ? ` · matched: ${h.matched.join(", ")}` : "")));
-    c.append(el("p", null, h.text));
-    box.append(c);
-  });
-}
+  <section class="alt" id="status">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Build status</h2>
+        <p>Coverage is being built in the open by two students. This shows what works today and what's next.</p>
+      </div>
+      <div class="status-grid">
+        <div class="card panel">
+          <h3>Features</h3>
+          <p class="sub">Live from the server</p>
+          <ul class="status-list" id="feature-list"><li class="muted">Loading…</li></ul>
+        </div>
+        <div class="card panel">
+          <h3>Index</h3>
+          <p class="sub" id="version">Version —</p>
+          <div class="stats">
+            <div class="stat"><div class="n" id="stat-sources">—</div><div class="l">sources</div></div>
+            <div class="stat"><div class="n" id="stat-passages">—</div><div class="l">passages</div></div>
+            <div class="stat"><div class="n" id="stat-key">—</div><div class="l">AI model</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-$("search").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const r = await (await fetch("/api/search?q=" + encodeURIComponent($("q").value))).json();
-  render("keyword", r.keyword); render("tfidf", r.tfidf);
-});
+<footer class="site-footer">
+  <div class="wrap">
+    <span><strong>Coverage</strong> · IS373 group project, NJIT, Fall 2026 · Alex Wiemer and Dylan Hrusko</span>
+    <span><a href="https://github.com/ACW900/IS373-Group-Project">GitHub</a> · <span id="footer-version">version —</span></span>
+  </div>
+</footer>
 
-loadStatus();
-</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ python3 -m unittest discover -s tests -v        # no key or internet needed
 ```text
 app.py               web server: /health, /api/status, /api/search, the page
 glassbox/            retrieval engine reused from Dylan's individual app (see Provenance)
-static/index.html    the page (plain HTML/CSS/JS, no libraries)
+static/              the page: index.html, style.css (blue/sage/white), app.js; no libraries
 data/sources/        our source files (empty for now)
 tests/               unit + server tests; sample_sources/ holds a synthetic test file only
 Dockerfile           image for the droplet
@@ -46,7 +46,7 @@ The `glassbox/` engine and `tests/fake_gemini.py` are copied **unchanged** from 
 
 **Not copied:** the chat pipeline, answer generation, knowledge graph, the individual app's page, and all of its data (course handouts, Harbor Club fixtures, SQLite cache).
 
-**New for the group project:** `app.py`, `static/index.html`, `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
+**New for the group project:** `app.py`, `static/` (page, styles, script), `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
 
 ## Limits
 
