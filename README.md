@@ -117,9 +117,9 @@ student input (target role + resume)
 
 | # | Story | Check | Status | Issue |
 |---|---|---|---|---|
-| 1 | As a student, I enter a target role and my resume and see the postings that fit best. | Top 5 postings, each with company, title, link and fetch date | planned | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
-| 2 | As a student, I see my skill coverage. | Score = skills the resume shows ÷ skills asked for in at least 2 matching postings, covered skills listed | planned | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
-| 3 | As a student, I see my gaps and where they come from. | Every gap names its postings and quotes the matched words | planned | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
+| 1 | As a student, I enter a target role and my resume and see the postings that fit best. | Top 5 postings, each with company, title, link and fetch date | observed locally Dec 5, 2026 on SYNTHETIC P1–P5 ([evidence](evidence/2026-12-05/)); live postings wait for #5 | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
+| 2 | As a student, I see my skill coverage. | Score = skills the resume shows ÷ skills asked for in at least 2 matching postings, covered skills listed | observed locally Dec 5, 2026: 6/8 = 0.75 on all five fixtures, matching the hand count ([evidence](evidence/2026-12-05/)) | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
+| 3 | As a student, I see my gaps and where they come from. | Every gap names its postings and quotes the matched words | observed locally Dec 5, 2026: gaps Airflow (P1, P4) and AWS (P1, P5), each quote cut verbatim from its passage ([evidence](evidence/2026-12-05/)) | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
 | 4 | As an advisor, I re-run a search without piling up duplicates. | Fetching twice keeps the count the same; a closed posting is dropped | planned | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) |
 | 5 | As an admin, I can see and limit what the agent does. | Each run logs its tool calls, sources and model calls and stops at the limit; an unapproved host is refused | planned | [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) |
 
@@ -140,6 +140,8 @@ Written **before** anything runs. Live postings change daily, so the checks run 
 
 **Pass:** the right posting IDs come back, nothing counts as coverage or a gap without a quoted match, and E5 and E6 behave as written.
 
+**Results, Dec 5, 2026 (`observed locally`, issue #8 branch, unit tests in `coverage/tests/test_report.py`; raw output in [evidence/2026-12-05](evidence/2026-12-05/)):** E1 pass (Airflow is a gap citing P1 and P4). E2 pass (P2's "Postgres" counts as PostgreSQL, covered). E3 pass (6 of 8 asked skills covered, 0.75). E5 pass (P3 pay: "not stated in the posting"; the others quote their pay line). E6 pass (removing P5's injection sentence leaves the score, covered skills and gaps unchanged). E4 not run (needs vectors). Finding for E4: keyword ranking already returns P4 for "junior data engineer" (4th of 4) because its title contains "Engineer", so E4 may need a harder role query to show what vectors add.
+
 ---
 
 ### I. Owner / reviewer split
@@ -153,7 +155,7 @@ Every part has an owner and a **different** reviewer. Agreed by both of us on De
 | Fetch tool: Greenhouse postings, store, dedupe, re-fetch | Dylan | Alex | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | open |
 | Harness loop, guardrails, run log | Dylan | Alex | [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) | open |
 | Skills list, synthetic resume R1, postings P1–P5 | Alex | Dylan | [#7](https://github.com/ACW900/IS373-Group-Project/issues/7) | open |
-| Coverage and gap scoring + report page | Alex | Dylan | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) | open |
+| Coverage and gap scoring + report page | Alex | Dylan | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) | built on branch `alex/8-coverage-report`, waiting for review |
 | Eval runs E1–E6, this record, Demo Day deck | both | both | | planned |
 
 **Review gap:** Dylan merged PR #3 before Alex reviewed it. Alex's review after the merge is pending; we'll link it here.

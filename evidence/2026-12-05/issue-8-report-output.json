@@ -1,0 +1,394 @@
+{
+  "note": "SYNTHETIC fixtures only (P1-P5, resume R1). Generated Dec 5, 2026 on the alex/8-coverage-report branch.",
+  "compare_all_five_postings": {
+    "covered": [
+      {
+        "skill": "Python",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "you will do: write Python jobs that load scan files every night, write SQL that checks the loaded"
+          },
+          {
+            "posting_id": "p2",
+            "passage_id": "syn-fixtures-p2#1",
+            "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+          },
+          {
+            "posting_id": "p3",
+            "passage_id": "syn-fixtures-p3#1",
+            "quote": "What you will do: answer staff tickets in Jira, reset accounts in Active Directory, and write PowerShell and Python scripts that remove repeated manual steps."
+          }
+        ]
+      },
+      {
+        "skill": "SQL",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "you will do: write Python jobs that load scan files every night, write SQL that checks the loaded rows, and fix failed runs before the morning report"
+          },
+          {
+            "posting_id": "p2",
+            "passage_id": "syn-fixtures-p2#1",
+            "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+          },
+          {
+            "posting_id": "p3",
+            "passage_id": "syn-fixtures-p3#1",
+            "quote": "Some reports need SQL queries against the branch database."
+          },
+          {
+            "posting_id": "p4",
+            "passage_id": "syn-fixtures-p4#1",
+            "quote": "Transform raw tables into clean, tested models with dbt and SQL."
+          }
+        ]
+      },
+      {
+        "skill": "PostgreSQL",
+        "postings": [
+          {
+            "posting_id": "p2",
+            "passage_id": "syn-fixtures-p2#1",
+            "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+          },
+          {
+            "posting_id": "p5",
+            "passage_id": "syn-fixtures-p5#1",
+            "quote": "What you will do: check server health on Linux, restart failed services, read logs, and run psql to look up customer records."
+          }
+        ]
+      },
+      {
+        "skill": "Git",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "Git."
+          },
+          {
+            "posting_id": "p4",
+            "passage_id": "syn-fixtures-p4#1",
+            "quote": "Git."
+          }
+        ]
+      },
+      {
+        "skill": "Docker",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "Docker."
+          },
+          {
+            "posting_id": "p5",
+            "passage_id": "syn-fixtures-p5#1",
+            "quote": "Docker."
+          }
+        ]
+      },
+      {
+        "skill": "Linux",
+        "postings": [
+          {
+            "posting_id": "p3",
+            "passage_id": "syn-fixtures-p3#1",
+            "quote": "Nice to have: Linux servers."
+          },
+          {
+            "posting_id": "p5",
+            "passage_id": "syn-fixtures-p5#1",
+            "quote": "What you will do: check server health on Linux, restart failed services, read logs, and run psql to look up customer records."
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "skill": "AWS",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "Nice to have: AWS (S3 and Lambda)."
+          },
+          {
+            "posting_id": "p5",
+            "passage_id": "syn-fixtures-p5#1",
+            "quote": "AWS (EC2)."
+          }
+        ]
+      },
+      {
+        "skill": "Airflow",
+        "postings": [
+          {
+            "posting_id": "p1",
+            "passage_id": "syn-fixtures-p1#1",
+            "quote": "Experience scheduling jobs with Airflow."
+          },
+          {
+            "posting_id": "p4",
+            "passage_id": "syn-fixtures-p4#1",
+            "quote": "What you will do: build and monitor the hourly ingestion workflows, orchestrated with Apache Airflow."
+          }
+        ]
+      }
+    ],
+    "score": {
+      "covered": 6,
+      "asked": 8,
+      "ratio": 0.75
+    }
+  },
+  "report_junior_data_engineer": {
+    "role": "junior data engineer",
+    "postings": [
+      {
+        "posting_id": "p1",
+        "company": "Harborline Freight (SYNTHETIC)",
+        "title": "Junior Data Engineer",
+        "url": null,
+        "score": 2.6125,
+        "method": "keyword (BM25)",
+        "matched": [
+          "junior",
+          "data",
+          "engineer"
+        ],
+        "passage_ids": [
+          "syn-fixtures-p1#1"
+        ],
+        "location": "Newark, NJ (hybrid)",
+        "fetched_at": "2026-12-03",
+        "source_id": "SYN",
+        "pay": {
+          "stated": true,
+          "passage_id": "syn-fixtures-p1#1",
+          "quote": "Pay range: $72,000 to $84,000 a year."
+        },
+        "skills": [
+          "AWS",
+          "Airflow",
+          "Docker",
+          "Git",
+          "Python",
+          "SQL"
+        ]
+      },
+      {
+        "posting_id": "p5",
+        "company": "Lakeside Software Co (SYNTHETIC)",
+        "title": "Junior Cloud Support Engineer",
+        "url": null,
+        "score": 1.3534,
+        "method": "keyword (BM25)",
+        "matched": [
+          "junior",
+          "engineer"
+        ],
+        "passage_ids": [],
+        "location": "Hoboken, NJ (hybrid)",
+        "fetched_at": "2026-12-03",
+        "source_id": "SYN",
+        "pay": {
+          "stated": true,
+          "passage_id": "syn-fixtures-p5#1",
+          "quote": "Pay range: $65,000 to $75,000 a year."
+        },
+        "skills": [
+          "AWS",
+          "Bash",
+          "Docker",
+          "Linux",
+          "PostgreSQL"
+        ]
+      },
+      {
+        "posting_id": "p2",
+        "company": "Maple Street Health (SYNTHETIC)",
+        "title": "Data Analyst Intern",
+        "url": null,
+        "score": 0.9427,
+        "method": "keyword (BM25)",
+        "matched": [
+          "data"
+        ],
+        "passage_ids": [],
+        "location": "Remote (US)",
+        "fetched_at": "2026-12-03",
+        "source_id": "SYN",
+        "pay": {
+          "stated": true,
+          "passage_id": "syn-fixtures-p2#1",
+          "quote": "Pay: $24 to $28 an hour, 20 hours a week, spring semester."
+        },
+        "skills": [
+          "Excel",
+          "PostgreSQL",
+          "Python",
+          "SQL",
+          "Tableau"
+        ]
+      },
+      {
+        "posting_id": "p4",
+        "company": "Northfield Media (SYNTHETIC)",
+        "title": "Analytics Engineer",
+        "url": null,
+        "score": 0.5422,
+        "method": "keyword (BM25)",
+        "matched": [
+          "engineer"
+        ],
+        "passage_ids": [],
+        "location": "Remote (US)",
+        "fetched_at": "2026-12-03",
+        "source_id": "SYN",
+        "pay": {
+          "stated": true,
+          "passage_id": "syn-fixtures-p4#1",
+          "quote": "Salary: $80,000 to $95,000 a year."
+        },
+        "skills": [
+          "Airflow",
+          "Git",
+          "SQL",
+          "Snowflake",
+          "dbt"
+        ]
+      }
+    ],
+    "coverage": {
+      "covered": [
+        {
+          "skill": "Python",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "you will do: write Python jobs that load scan files every night, write SQL that checks the loaded"
+            },
+            {
+              "posting_id": "p2",
+              "passage_id": "syn-fixtures-p2#1",
+              "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+            }
+          ]
+        },
+        {
+          "skill": "SQL",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "you will do: write Python jobs that load scan files every night, write SQL that checks the loaded rows, and fix failed runs before the morning report"
+            },
+            {
+              "posting_id": "p2",
+              "passage_id": "syn-fixtures-p2#1",
+              "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+            },
+            {
+              "posting_id": "p4",
+              "passage_id": "syn-fixtures-p4#1",
+              "quote": "Transform raw tables into clean, tested models with dbt and SQL."
+            }
+          ]
+        },
+        {
+          "skill": "PostgreSQL",
+          "postings": [
+            {
+              "posting_id": "p5",
+              "passage_id": "syn-fixtures-p5#1",
+              "quote": "What you will do: check server health on Linux, restart failed services, read logs, and run psql to look up customer records."
+            },
+            {
+              "posting_id": "p2",
+              "passage_id": "syn-fixtures-p2#1",
+              "quote": "What you will do: pull visit records with SQL from our Postgres database, clean them in Python, and build weekly dashboards in Tableau."
+            }
+          ]
+        },
+        {
+          "skill": "Git",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "Git."
+            },
+            {
+              "posting_id": "p4",
+              "passage_id": "syn-fixtures-p4#1",
+              "quote": "Git."
+            }
+          ]
+        },
+        {
+          "skill": "Docker",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "Docker."
+            },
+            {
+              "posting_id": "p5",
+              "passage_id": "syn-fixtures-p5#1",
+              "quote": "Docker."
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "skill": "AWS",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "Nice to have: AWS (S3 and Lambda)."
+            },
+            {
+              "posting_id": "p5",
+              "passage_id": "syn-fixtures-p5#1",
+              "quote": "AWS (EC2)."
+            }
+          ]
+        },
+        {
+          "skill": "Airflow",
+          "postings": [
+            {
+              "posting_id": "p1",
+              "passage_id": "syn-fixtures-p1#1",
+              "quote": "Experience scheduling jobs with Airflow."
+            },
+            {
+              "posting_id": "p4",
+              "passage_id": "syn-fixtures-p4#1",
+              "quote": "What you will do: build and monitor the hourly ingestion workflows, orchestrated with Apache Airflow."
+            }
+          ]
+        }
+      ],
+      "score": {
+        "covered": 5,
+        "asked": 7,
+        "ratio": 0.71
+      }
+    },
+    "min_postings": 2
+  },
+  "pay_p3": {
+    "stated": false,
+    "text": "not stated in the posting"
+  }
+}

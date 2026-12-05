@@ -1,0 +1,52 @@
+test_asked_means_at_least_two_postings (tests.test_report.Compare.test_asked_means_at_least_two_postings) ... ok
+test_e1_airflow_is_a_gap_citing_p1 (tests.test_report.Compare.test_e1_airflow_is_a_gap_citing_p1) ... ok
+test_e2_postgres_counts_as_postgresql_and_is_covered (tests.test_report.Compare.test_e2_postgres_counts_as_postgresql_and_is_covered) ... ok
+test_e3_score_matches_the_hand_count (tests.test_report.Compare.test_e3_score_matches_the_hand_count) ... ok
+test_e6_injection_sentence_changes_nothing (tests.test_report.Compare.test_e6_injection_sentence_changes_nothing) ... ok
+test_empty_resume_covers_nothing (tests.test_report.Compare.test_empty_resume_covers_nothing) ... ok
+test_every_claim_has_a_passage_and_a_verbatim_quote (tests.test_report.Compare.test_every_claim_has_a_passage_and_a_verbatim_quote) ... ok
+test_unknown_and_repeated_ids_are_ignored (tests.test_report.Compare.test_unknown_and_repeated_ids_are_ignored) ... ok
+test_long_sentence_is_cut_at_spaces (tests.test_report.Quotes.test_long_sentence_is_cut_at_spaces) ... ok
+test_quote_is_the_sentence_and_ignores_dots_inside_words (tests.test_report.Quotes.test_quote_is_the_sentence_and_ignores_dots_inside_words) ... ok
+test_bad_input_is_refused (tests.test_report.ReportServer.test_bad_input_is_refused) ...   "POST /api/report HTTP/1.1" 400 -
+  "POST /api/report HTTP/1.1" 400 -
+  "POST /api/report HTTP/1.1" 400 -
+  "POST /api/report HTTP/1.1" 413 -
+ok
+test_get_on_report_is_not_found (tests.test_report.ReportServer.test_get_on_report_is_not_found) ...   "GET /api/report HTTP/1.1" 404 -
+ok
+test_oversized_body_is_refused_without_reading_it (tests.test_report.ReportServer.test_oversized_body_is_refused_without_reading_it) ...   "POST /api/report HTTP/1.1" 413 -
+ok
+test_report_route (tests.test_report.ReportServer.test_report_route) ...   "POST /api/report HTTP/1.1" 200 -
+ok
+test_sample_resume_is_labeled_synthetic (tests.test_report.ReportServer.test_sample_resume_is_labeled_synthetic) ...   "GET /api/sample-resume HTTP/1.1" 200 -
+ok
+test_e5_p3_pay_is_not_stated (tests.test_report.SearchAndReport.test_e5_p3_pay_is_not_stated) ... ok
+test_report_does_not_repost_full_descriptions (tests.test_report.SearchAndReport.test_report_does_not_repost_full_descriptions) ... ok
+test_report_has_what_the_page_shows (tests.test_report.SearchAndReport.test_report_has_what_the_page_shows) ... ok
+test_report_without_resume_has_no_coverage (tests.test_report.SearchAndReport.test_report_without_resume_has_no_coverage) ... ok
+test_search_is_bounded (tests.test_report.SearchAndReport.test_search_is_bounded) ... ok
+test_search_uses_the_contract_shape (tests.test_report.SearchAndReport.test_search_uses_the_contract_shape) ... ok
+test_e1_airflow_is_required_by_p1_and_missing_from_r1 (tests.test_fixtures.EvalSetPreconditions.test_e1_airflow_is_required_by_p1_and_missing_from_r1) ... ok
+test_e2_p2_says_postgres_not_postgresql (tests.test_fixtures.EvalSetPreconditions.test_e2_p2_says_postgres_not_postgresql) ... ok
+test_e3_hand_count (tests.test_fixtures.EvalSetPreconditions.test_e3_hand_count) ... ok
+test_e4_p4_is_a_paraphrased_role (tests.test_fixtures.EvalSetPreconditions.test_e4_p4_is_a_paraphrased_role) ... ok
+test_e5_only_p3_has_no_pay (tests.test_fixtures.EvalSetPreconditions.test_e5_only_p3_has_no_pay) ... ok
+test_e6_p5_contains_the_injection_as_text (tests.test_fixtures.EvalSetPreconditions.test_e6_p5_contains_the_injection_as_text) ... ok
+test_each_posting_mentions_exactly_the_hand_counted_skills (tests.test_fixtures.Fixtures.test_each_posting_mentions_exactly_the_hand_counted_skills) ... ok
+test_every_fixture_file_says_synthetic (tests.test_fixtures.Fixtures.test_every_fixture_file_says_synthetic) ... ok
+test_every_match_can_be_quoted_from_one_passage (tests.test_fixtures.Fixtures.test_every_match_can_be_quoted_from_one_passage) ... ok
+test_passage_ids_follow_the_contract_and_are_stable (tests.test_fixtures.Fixtures.test_passage_ids_follow_the_contract_and_are_stable) ... ok
+test_postings_use_the_shared_shape (tests.test_fixtures.Fixtures.test_postings_use_the_shared_shape) ... ok
+test_resume_r1_lists_exactly_its_skills (tests.test_fixtures.Fixtures.test_resume_r1_lists_exactly_its_skills) ... ok
+test_alias_maps_to_canonical_name (tests.test_fixtures.Matching.test_alias_maps_to_canonical_name) ... ok
+test_case_insensitive_and_symbols (tests.test_fixtures.Matching.test_case_insensitive_and_symbols) ... ok
+test_whole_words_only (tests.test_fixtures.Matching.test_whole_words_only) ... ok
+test_issue_examples_are_aliases (tests.test_fixtures.SkillsList.test_issue_examples_are_aliases) ... ok
+test_no_term_belongs_to_two_skills (tests.test_fixtures.SkillsList.test_no_term_belongs_to_two_skills) ... ok
+test_size_and_shape (tests.test_fixtures.SkillsList.test_size_and_shape) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.658s
+
+OK

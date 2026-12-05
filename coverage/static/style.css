@@ -188,3 +188,17 @@ mark { background: #fff3c4; color: inherit; padding: 0 2px; border-radius: 3px; 
   .stats { grid-template-columns: 1fr 1fr; }
   section { padding: 48px 0; }
 }
+
+/* Report (issue #8) */
+.notice { margin: 0 0 20px; padding: 10px 14px; border-radius: 10px; background: var(--sage-soft); color: var(--sage-ink); font-size: .9rem; }
+.result-meta { font-size: .85rem; color: var(--muted); margin: 0 0 6px; }
+.result .pay { font-size: .88rem; margin: 6px 0; }
+.result .pay.none { color: var(--muted); font-style: italic; }
+.result .link { font-size: .85rem; margin: 8px 0 0; }
+.skill-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.skill-list > li { border-top: 1px solid var(--line); padding: 10px 0; }
+.skill-list > li:first-child { border-top: 0; }
+.skill-name { font-weight: 600; }
+.skill-count { font-size: .8rem; color: var(--muted); margin-left: 6px; }
+.quote { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--sage); font-size: .85rem; }
+.quote cite { display: block; font-style: normal; font-size: .75rem; color: var(--muted); }
