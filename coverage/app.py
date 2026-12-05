@@ -3,10 +3,14 @@
 
 Run `python3 app.py` and open http://localhost:8000
 
-This is the foundation build (issue #1). It imports every .md/.txt file in the
-sources folder, splits them into traceable passages with the glass-box engine,
-and offers a side-by-side keyword (BM25) vs. TF-IDF passage search.
-Job posting fetch, skill coverage, the gap report and the harness are NOT built yet.
+Foundation (issue #1): imports every .md/.txt file in the sources folder, splits
+them into traceable passages with the glass-box engine, and offers a side-by-side
+keyword (BM25) vs. TF-IDF passage search.
+
+Report (issue #8): POST /api/report ranks postings for a target role and compares
+them with a resume (skill coverage and gaps, each quoted from a posting). Until the
+fetch tool (#5) lands, the postings are the SYNTHETIC fixtures P1-P5 (#7).
+Fetching live postings and the harness loop (#6) are NOT built yet.
 
 Standard library only: no pip install needed. No Gemini calls are made yet.
 """
@@ -25,12 +29,15 @@ from glassbox.bm25 import BM25
 from glassbox.chunking import Chunk, Document, chunk_documents, load_documents
 from glassbox.config import DATA, ROOT, get_settings
 from glassbox.vectors import TfidfEmbedder, rank_by_similarity
+from postings import load_fixture_postings, load_fixture_resume
+from report import MAX_RESUME_CHARS, MAX_ROLE_CHARS, Postings
 
 STATIC = ROOT / "static"
 SOURCES = Path(os.environ.get("SOURCES_DIR", DATA / "sources"))
 HOST = os.environ.get("HOST", "127.0.0.1")   # the container sets 0.0.0.0; locally stay on loopback
 RELEASE = {"commit": os.environ.get("COMMIT_SHA", "local"), "built_at": os.environ.get("BUILT_AT", "unavailable")}
 MAX_QUERY_CHARS = 500
+MAX_BODY_BYTES = 64 * 1024   # role + resume as JSON; anything bigger is refused
 settings = get_settings()
 
 
@@ -52,8 +59,9 @@ class Index:
                         for d in self.documents],
             "passage_count": len(self.passages),
             "has_key": settings.has_key,
-            "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search"],
-            "planned": ["job posting fetch (Greenhouse)", "skill coverage", "gap report", "harness + run log"],
+            "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search",
+                      "skill coverage", "gap report (on SYNTHETIC postings)"],
+            "planned": ["job posting fetch (Greenhouse)", "meaning-based (vector) ranking", "harness + run log"],
         }
 
     def search(self, query: str, k: int = 5) -> dict:
@@ -83,6 +91,7 @@ def build_index(folder: Path) -> Index:
 
 
 INDEX = Index()
+POSTINGS: Postings | None = None   # built at start-up from the SYNTHETIC fixtures
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -123,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
                                "sources": len(INDEX.documents), "passages": len(INDEX.passages)})
         if url.path == "/api/status":
             return self._json({**INDEX.status(), **RELEASE})
+        if url.path == "/api/sample-resume":
+            return self._json({"label": "SYNTHETIC resume R1 (not a real person)", "text": load_fixture_resume()})
         if url.path == "/api/search":
             try:
                 k = int(q.get("k", ["5"])[0])
@@ -130,6 +141,30 @@ class Handler(BaseHTTPRequestHandler):
                 k = 5
             return self._json(INDEX.search(q.get("q", [""])[0], k))
         self.send_error(404)
+
+    def do_POST(self):
+        """POST /api/report {"role", "resume"}. The resume is used for this answer only:
+        it is never stored, and request bodies are never logged."""
+        if urlparse(self.path).path != "/api/report":
+            return self.send_error(404)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = -1
+        if not 0 < length <= MAX_BODY_BYTES:
+            return self._json({"error": "send a JSON body under 64 KB"}, 413 if length > 0 else 400)
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            role, resume = body.get("role", ""), body.get("resume", "")
+            if not isinstance(role, str) or not isinstance(resume, str):
+                raise ValueError
+        except (ValueError, AttributeError, UnicodeDecodeError):
+            return self._json({"error": "expected JSON with text fields \"role\" and \"resume\""}, 400)
+        if not role.strip():
+            return self._json({"error": "enter a target role"}, 400)
+        if len(role) > MAX_ROLE_CHARS or len(resume) > MAX_RESUME_CHARS:
+            return self._json({"error": f"role is limited to {MAX_ROLE_CHARS} characters and resume to {MAX_RESUME_CHARS}"}, 413)
+        return self._json({**POSTINGS.report(role, resume), "data": "SYNTHETIC postings P1-P5 (test data, not real jobs)"})
 
 
 def serve(port: int = settings.port, host: str = HOST) -> ThreadingHTTPServer:
@@ -139,9 +174,11 @@ def serve(port: int = settings.port, host: str = HOST) -> ThreadingHTTPServer:
 
 
 def main() -> int:
-    global INDEX
+    global INDEX, POSTINGS
     INDEX = build_index(SOURCES)
+    POSTINGS = Postings(load_fixture_postings())
     print(f"Imported {len(INDEX.documents)} sources → {len(INDEX.passages)} passages from {SOURCES}")
+    print(f"Loaded {len(POSTINGS.by_id)} SYNTHETIC postings for the report")
     server = serve()
     print(f"\n  Coverage running →  http://localhost:{settings.port}\n  (Ctrl+C to stop)\n")
     try:

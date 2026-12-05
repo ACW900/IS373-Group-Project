@@ -53,10 +53,10 @@
         <div class="field">
           <label for="resume">Your resume <span class="muted">(optional)</span></label>
           <textarea id="resume" name="resume" maxlength="20000" placeholder="Paste your resume text to see skill coverage and gaps."></textarea>
-          <span class="hint">Skill coverage and gaps are coming soon. Your resume isn't sent anywhere yet.</span>
+          <span class="hint" id="resume-hint">Paste your resume to see skill coverage and gaps.</span>
         </div>
         <button class="btn" type="submit" id="search-btn">Find matching jobs</button>
-        <p class="privacy"><span aria-hidden="true">🔒</span> Nothing you paste here is stored.</p>
+        <p class="privacy"><span aria-hidden="true">🔒</span> Your resume is used for this one answer and never stored or logged.</p>
       </form>
     </div>
   </div>
@@ -67,10 +67,11 @@
         <h2>Your results</h2>
         <p id="results-sub">Enter a target role above to see matching postings.</p>
       </div>
+      <p class="notice"><strong>Demo data:</strong> results come from 5 SYNTHETIC test postings (P1–P5) that we wrote with known answers. They are not real jobs. Live postings from company career boards come next.</p>
       <div class="results-grid">
         <div class="card panel">
           <h3>Matching postings</h3>
-          <p class="sub">Ranked by keyword match (BM25). Meaning-based ranking comes later.</p>
+          <p class="sub">Top 5, ranked by keyword match (BM25) on title, location and text. Meaning-based ranking comes later.</p>
           <div id="matches">
             <div class="empty"><strong>No search yet</strong>Your best-matching postings will appear here, each with its company, title and a link to the original.</div>
           </div>
@@ -78,22 +79,23 @@
         <div class="side">
           <div class="card panel">
             <h3>Skill coverage</h3>
-            <p class="sub">Skills your resume shows ÷ skills these postings ask for</p>
-            <div class="meter">
+            <p class="sub">Skills your resume shows ÷ skills at least 2 of these postings ask for</p>
+            <div class="meter" id="meter">
               <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
                 <circle class="track" cx="18" cy="18" r="15.5" fill="none" stroke-width="4"/>
                 <circle class="value" cx="18" cy="18" r="15.5" fill="none" stroke-width="4" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/>
               </svg>
               <div>
-                <div class="big">—</div>
-                <div class="small muted">Coming soon</div>
+                <div class="big" id="score-big">—</div>
+                <div class="small muted" id="score-small">Run a search with a resume</div>
               </div>
             </div>
+            <div id="covered"></div>
           </div>
           <div class="card panel">
             <h3>Skill gaps</h3>
             <p class="sub">Skills these postings ask for that your resume doesn't show</p>
-            <div class="empty"><strong>Coming soon</strong>Each gap will name the postings that ask for it and quote their words.</div>
+            <div id="gaps"><div class="empty"><strong>No search yet</strong>Each gap names the postings that ask for it and quotes their words.</div></div>
           </div>
         </div>
       </div>
