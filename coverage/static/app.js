@@ -13,57 +13,105 @@ function emptyState(title, body) {
   return box;
 }
 
-// Show a passage with the matched words highlighted, built from text nodes only.
-function highlighted(text, words) {
-  const p = el("p");
-  const short = text.length > 320 ? text.slice(0, 320).trimEnd() + "…" : text;
-  if (!words || !words.length) { p.textContent = short; return p; }
-  const pattern = new RegExp("\\b(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
-  let last = 0;
-  for (const m of short.matchAll(pattern)) {
-    p.append(document.createTextNode(short.slice(last, m.index)), el("mark", null, m[0]));
-    last = m.index + m[0].length;
+// ---- report (issue #8) ----
+const postingName = {};   // posting_id -> "Title, Company" for gap citations
+
+function postingCard(p) {
+  const card = el("article", "result");
+  const top = el("div", "result-top");
+  top.append(el("span", "result-title", p.title), el("span", "score", `score ${p.score}`));
+  card.append(top, el("p", "result-meta", `${p.company} · ${p.location} · fetched ${p.fetched_at}`));
+  if (p.pay.stated) {
+    const pay = el("p", "pay");
+    pay.append(el("strong", null, "Pay: "), document.createTextNode(`“${p.pay.quote}”`));
+    card.append(pay);
+  } else {
+    card.append(el("p", "pay none", `Pay: ${p.pay.text}`));
   }
-  p.append(document.createTextNode(short.slice(last)));
-  return p;
+  const tags = el("div", "tags");
+  tags.append(el("span", "tag", p.posting_id.toUpperCase()));
+  p.skills.forEach((s) => tags.append(el("span", "tag sage", s)));
+  card.append(tags);
+  if (p.url) {
+    const link = el("p", "link");
+    const a = el("a", null, "Open the original posting");
+    a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    link.append(a);
+    card.append(link);
+  } else {
+    card.append(el("p", "link muted", "SYNTHETIC test posting: there is no original to link to."));
+  }
+  return card;
 }
 
-function renderMatches(role, data, passageCount) {
-  const box = $("matches");
-  box.textContent = "";
-  const hits = data.keyword.length ? data.keyword : data.tfidf;
-  if (!passageCount) {
-    $("results-sub").textContent = `Search for "${role}"`;
-    box.append(emptyState("No job postings imported yet",
-      "Postings from company career boards arrive with the fetch tool, which is being built now. Search works as soon as they're in."));
-    return;
+function skillItem(item, withQuotes) {
+  const li = el("li");
+  li.append(el("span", "skill-name", item.skill),
+    el("span", "skill-count", `asked by ${item.postings.map((c) => c.posting_id.toUpperCase()).join(", ")}`));
+  if (withQuotes) {
+    item.postings.forEach((c) => {
+      const q = el("blockquote", "quote", `“${c.quote}”`);
+      q.append(el("cite", "mono", `${postingName[c.posting_id]} · ${c.passage_id}`));
+      li.append(q);
+    });
   }
-  if (!hits.length) {
-    $("results-sub").textContent = `No matches for "${role}"`;
-    box.append(emptyState("No matching postings", "Try a broader role, like \"data engineer\" or \"software developer\"."));
-    return;
-  }
-  $("results-sub").textContent = hits.length === 1 ? `Best match for "${role}"` : `${hits.length} best matches for "${role}"`;
-  hits.forEach((h) => {
-    const card = el("article", "result");
-    const top = el("div", "result-top");
-    top.append(el("span", "result-title", h.title || h.source_id), el("span", "score", `score ${h.score}`));
-    card.append(top, highlighted(h.text, h.matched));
-    const tags = el("div", "tags");
-    tags.append(el("span", "tag", h.source_id));
-    tags.append(el("span", "tag sage mono", h.passage_id));
-    (h.matched || []).forEach((w) => tags.append(el("span", "tag sage", w)));
-    card.append(tags);
-    box.append(card);
-  });
+  return li;
 }
 
-let passageCount = 0;
+function setMeter(ratio) {
+  const value = document.querySelector("#meter .ring .value");
+  value.setAttribute("stroke-dasharray", `${Math.round(ratio * 100)} 100`);
+}
+
+function renderReport(r) {
+  const matches = $("matches");
+  matches.textContent = "";
+  r.postings.forEach((p) => { postingName[p.posting_id] = `${p.title}, ${p.company}`; });
+  $("results-sub").textContent = r.postings.length
+    ? `${r.postings.length} best ${r.postings.length === 1 ? "match" : "matches"} for "${r.role}"`
+    : `No matches for "${r.role}"`;
+  if (!r.postings.length) {
+    matches.append(emptyState("No matching postings", "Try a broader role, like \"data engineer\" or \"IT support\"."));
+  }
+  r.postings.forEach((p) => matches.append(postingCard(p)));
+
+  const covered = $("covered"), gaps = $("gaps");
+  covered.textContent = ""; gaps.textContent = "";
+  const c = r.coverage;
+  if (!c) {
+    setMeter(0);
+    $("score-big").textContent = "—";
+    $("score-small").textContent = r.postings.length ? "Paste a resume to see coverage" : "No postings to compare";
+    gaps.append(emptyState("No comparison yet", r.postings.length
+      ? "Paste your resume and search again to see which skills are missing."
+      : "Gaps need at least one matching posting."));
+    return;
+  }
+  setMeter(c.score.ratio);
+  $("score-big").textContent = c.score.asked ? `${Math.round(c.score.ratio * 100)}%` : "—";
+  $("score-small").textContent = c.score.asked
+    ? `${c.score.covered} of ${c.score.asked} skills these postings ask for`
+    : `No skill appears in ${r.min_postings} or more of these postings`;
+  if (c.covered.length) {
+    const list = el("ul", "skill-list");
+    c.covered.forEach((item) => list.append(skillItem(item, false)));
+    covered.append(list);
+  }
+  if (!c.gaps.length) {
+    gaps.append(emptyState("No gaps", c.score.asked
+      ? "Your resume shows every skill that 2 or more of these postings ask for."
+      : "Nothing is asked by 2 or more postings, so there is nothing to compare."));
+    return;
+  }
+  const list = el("ul", "skill-list");
+  c.gaps.forEach((item) => list.append(skillItem(item, true)));
+  gaps.append(list);
+}
+
 
 async function loadStatus() {
   try {
     const s = await (await fetch("/api/status")).json();
-    passageCount = s.passage_count;
     const list = $("feature-list");
     list.textContent = "";
     s.built.forEach((b) => { const li = el("li"); li.append(el("span", "dot done"), document.createTextNode(b)); list.append(li); });
@@ -87,10 +135,18 @@ $("search-form").addEventListener("submit", async (e) => {
   btn.disabled = true;
   btn.textContent = "Searching…";
   try {
-    const data = await (await fetch("/api/search?q=" + encodeURIComponent(role))).json();
-    renderMatches(role, data, passageCount);
+    // POST, so the resume never appears in a URL or a server log.
+    const res = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role, resume: $("resume").value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "error");
+    renderReport(data);
   } catch (err) {
-    $("matches").replaceChildren(emptyState("Something went wrong", "The server didn't answer. Try again in a moment."));
+    $("matches").replaceChildren(emptyState("Something went wrong",
+      err.message && err.message !== "error" ? err.message : "The server didn't answer. Try again in a moment."));
   } finally {
     btn.disabled = false;
     btn.textContent = "Find matching jobs";
@@ -98,4 +154,16 @@ $("search-form").addEventListener("submit", async (e) => {
   }
 });
 
+// The hosted demo starts with the SYNTHETIC resume R1 filled in (issue #8).
+async function loadSampleResume() {
+  try {
+    const r = await (await fetch("/api/sample-resume")).json();
+    if (!$("resume").value) {
+      $("resume").value = r.text;
+      $("resume-hint").textContent = `Filled in with ${r.label}. Replace it with your own to try it.`;
+    }
+  } catch (err) { /* leave the box empty */ }
+}
+
 loadStatus();
+loadSampleResume();

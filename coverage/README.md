@@ -1,6 +1,6 @@
 # Coverage: AI job finder (IS373 group project)
 
-The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). Right now it is a **foundation**: it imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side. Fetching postings, skill coverage, the gap report and the harness are **planned** (issues #5–#8).
+The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). It has a **foundation** that imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side, and a **report** (issue #8) that ranks postings for a target role and shows skill coverage and gaps, each quoted from a posting. Until the fetch tool lands, the report runs on the SYNTHETIC fixtures P1–P5. Fetching live postings (#5) and the harness loop (#6) are **planned**.
 
 - **Hosted:** https://coverage.trifffling.com (deployed by CI, see [DEPLOY.md](DEPLOY.md))
 - **Standard-library Python only.** No `pip install`, no model downloads.
@@ -21,7 +21,8 @@ python3 -m unittest discover -s tests -v        # no key or internet needed
 ## Files
 
 ```text
-app.py               web server: /health, /api/status, /api/search, the page
+app.py               web server: /health, /api/status, /api/search, /api/sample-resume, POST /api/report, the page
+report.py            issue #8 tools: search (rank postings), compare (coverage + gaps with quotes), pay, report
 glassbox/            retrieval engine reused from Dylan's individual app (see Provenance)
 static/              the page: index.html, style.css (blue/sage/white), app.js; no libraries
 data/sources/        our source files (empty for now)

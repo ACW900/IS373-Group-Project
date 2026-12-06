@@ -12,10 +12,12 @@ RUN apt-get update \
     && mkdir -p /data && chown 10001:10001 /data
 
 WORKDIR /app
-COPY app.py ./
+COPY app.py postings.py report.py skills.py ./
 COPY glassbox ./glassbox
 COPY static ./static
 COPY data/sources ./data/sources
+COPY data/skills.json ./data/skills.json
+COPY data/fixtures ./data/fixtures
 
 ARG COMMIT_SHA=local
 ARG BUILT_AT=unavailable
