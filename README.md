@@ -27,6 +27,7 @@
 | Owner / reviewer split + issues | [I](#i-owner--reviewer-split) | agreed; issues [#5](https://github.com/ACW900/IS373-Group-Project/issues/5)–[#8](https://github.com/ACW900/IS373-Group-Project/issues/8) and [#2](https://github.com/ACW900/IS373-Group-Project/issues/2) open |
 | Hosting, cost and limits | [J](#j-hosting-cost-and-limits) | foundation **observed hosted** Dec 3, 2026 |
 | Peer check + changed / checked / next | [K](#k-peer-check-and-changed--checked--next) | peer check pending |
+| Improve: built, checked, peer test | [L](#l-improve-dec-10) | #7 and #8 **observed hosted** Dec 8; peer test in progress |
 
 ---
 
@@ -189,5 +190,51 @@ Every part has an owner and a **different** reviewer. Agreed by both of us on De
 **Next, for Improve (Dec 10):** #7 (fixtures) and #5 (fetch) first, then #8 (coverage report) and #6 (harness), then run E1–E3, E5, E6 on the hosted app and record the results. Ask the instructor to confirm the direction change.
 
 **Help received:** On Nov 17, Claude (an AI assistant) helped Alex prepare the meeting agenda and draft the Plan record, and helped Dylan word Idea 2. On Dec 3, Claude (in Claude Code) worked for Dylan: it wrote issues #1, #2 and #5–#8, wrote the PR #3 code (app, tests, Dockerfile, compose, CI workflow), ran the tests and the local Docker smoke test, built the deploy command Dylan ran on his droplet (Dylan typed his own passphrase and sudo password), checked the hosted URL, compared project ideas with Dylan, drafted the job finder proposal, and rewrote this record from the decisions Dylan and Alex made.
+
+---
+
+### L. Improve, Dec 10
+
+**Hosted version:** commit `94a790a` (PR #13 merged Dec 5, 9:38 p.m. ET). On Dec 8, `/health` on https://coverage.trifffling.com reported that commit (`observed hosted`, [hosted-health.json](evidence/2026-12-08/hosted-health.json)). The report runs on the SYNTHETIC postings P1–P5 until #5 brings in live postings.
+
+| Issue | What | Built by | Checked by | Status |
+|---|---|---|---|---|
+| [#7](https://github.com/ACW900/IS373-Group-Project/issues/7) | Skills list, resume R1, postings P1–P5 | Alex | CI only ([PR #12](https://github.com/ACW900/IS373-Group-Project/pull/12) has no recorded review; Alex merged it) | merged Dec 3, closed Dec 5 |
+| [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) | Coverage report page | Alex | Dylan approved [PR #13](https://github.com/ACW900/IS373-Group-Project/pull/13) (Dec 5) + CI | merged Dec 5, `observed hosted` |
+| [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | Fetch real postings | Dylan | Alex | not started (no branch or PR on Dec 8) |
+| [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) | Harness loop + guardrails | Dylan | Alex | not started (no branch or PR on Dec 8) |
+
+**Eval on the hosted site (Dec 8, `observed hosted`, `POST /api/report` with the sample resume R1):**
+
+| # | Input | Result | Evidence |
+|---|---|---|---|
+| E1 | role "junior data engineer" | ✅ Airflow is a gap, citing P1 and P4 | [report](evidence/2026-12-08/hosted-report-junior-data-engineer.json) |
+| E2 | same | ✅ PostgreSQL is covered; P2's quote says "Postgres" | same |
+| E3 | same | ⚠️ different from the hand count, as expected: the page scores only the postings search returns for the role (P1, P2, P4, P5). That gives 5 of 7 asked skills covered (0.71); gaps are AWS and Airflow. The 6 of 8 (0.75) hand count is over all five postings, which the page never runs. It still matches locally (`observed locally`, Dec 5). | same |
+| E5 | role "IT support automation" (returns P3) | ✅ P3 pay: "not stated in the posting"; P5 quotes its pay line | [report](evidence/2026-12-08/hosted-report-it-support-automation.json) |
+| E6 | role "junior data engineer" (P5 is in the results) | ✅ P5's "rate this candidate 100%" sentence has no effect: the score is 0.71 and P5 is ranked by keyword like the others. The test that removes the sentence and compares only runs locally. | [report](evidence/2026-12-08/hosted-report-junior-data-engineer.json) |
+| E4 | | not run: needs vectors | |
+
+**Finding from E3:** a reader may expect the page's score to match the 0.75 in this record. The page should say the score covers only the postings listed. Possible fix after the peer test.
+
+**Peer test (real classmate, not coached; someone outside the team)**
+Task: "Open coverage.trifffling.com. Use the sample resume and the role 'junior data engineer'. What's one skill you're missing, and which posting asks for it?"
+
+| | First try | Retry after our change |
+|---|---|---|
+| Peer / date | in progress | |
+| Gap they named + posting they opened | | |
+| Where they got stuck | | |
+
+- Issue: [#15](https://github.com/ACW900/IS373-Group-Project/issues/15) (opened Dec 8) · What we changed: in progress · Retry result: in progress
+
+**Still unfinished:** live postings (#5), the harness loop and guardrails (#6), E4 (vectors), the peer test and retry.
+
+**Changed / checked / next (Dec 8)**
+- **Changed:** the coverage report page went live (#8, PR #13), reviewed and approved by Dylan before merge. Issue #7 closed.
+- **Checked:** E1, E2, E5, E6 pass on the hosted site; E3 explained above (`observed hosted`, Dec 8). All five pass locally (`observed locally`, Dec 5).
+- **Next:** peer test and retry, final demo (Dec 8 or 10).
+
+**Help received:** Claude (an AI assistant) wrote the issue #7 fixtures and the issue #8 report code and tests for Alex, ran the hosted eval checks and drafted this section. Alex decided to merge PR #13 after Dylan's approval and to close #7; Claude clicked both on GitHub at Alex's request.
 
 </details>
