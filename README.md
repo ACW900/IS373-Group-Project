@@ -226,7 +226,7 @@ Task: "Open coverage.trifffling.com. Use the sample resume and the role 'junior 
 | Gap they named + posting they opened | | |
 | Where they got stuck | | |
 
-- Issue: in progress · What we changed: in progress · Retry result: in progress
+- Issue: [#15](https://github.com/ACW900/IS373-Group-Project/issues/15) (opened Dec 8) · What we changed: in progress · Retry result: in progress
 
 **Still unfinished:** live postings (#5), the harness loop and guardrails (#6), E4 (vectors), the peer test and retry.
 
