@@ -1,0 +1,16 @@
+# Fetches current Greenhouse postings into the running Coverage container (issue #5).
+# Installed to /etc/systemd/system/ on the droplet and run by coverage-fetch.timer (see ../DEPLOY.md).
+# Postings land on the coverage-data volume; the web server picks them up on its next request.
+[Unit]
+Description=Fetch current job postings for Coverage (coverage.trifffling.com)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/coverage-checker
+# 15 boards at most 1 request a second: about 15 seconds. Exits 1 if any board failed;
+# a failed board keeps its stored postings, and the log shows which one.
+ExecStart=/usr/bin/docker compose exec -T prod python app.py fetch
+TimeoutStartSec=5min

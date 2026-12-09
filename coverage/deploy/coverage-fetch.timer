@@ -1,0 +1,14 @@
+# Runs coverage-fetch.service once a day, so postings stay current without anyone running it by hand.
+# Installed to /etc/systemd/system/ (see ../DEPLOY.md).
+[Unit]
+Description=Fetch Coverage job postings once a day
+
+[Timer]
+# 11:00 UTC = 6 a.m. Eastern, plus up to 30 minutes so the request time isn't always the same.
+OnCalendar=*-*-* 11:00:00 UTC
+RandomizedDelaySec=30min
+# If the droplet was off at that time, fetch soon after it starts.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
