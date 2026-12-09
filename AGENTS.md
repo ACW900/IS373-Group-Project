@@ -41,10 +41,15 @@ coverage/
     gemini.py             Gemini REST client (embeddings, generation); not used yet
     store.py              SQLite embedding cache keyed by text hash; not used yet
     config.py             settings; reads the Gemini key from GEMINI_API_KEY_FILE or .env
+  fetch.py                fetch tool (#5): Greenhouse → strip HTML → title filter → dedupe → store
+  posting_store.py        SQLite store for fetched postings + fetch-run log (COVERAGE_DB, /data on the server)
+  postings.py, skills.py, report.py   posting shape + fixtures, skill matching, search/compare/report (#7, #8)
   static/                 the page: index.html (layout), style.css (blue/sage/white theme tokens in :root),
                           app.js (search, status, results); plain HTML/CSS/JS, no libraries
   data/sources/           imported source files (empty)
-  tests/                  unittest suite + fake_gemini.py; sample_sources/ is synthetic test data
+  data/boards.json        Greenhouse boards we fetch + the title filter
+  data/fixtures/          SYNTHETIC resume R1 and postings P1-P5
+  tests/                  unittest suite + fake_gemini.py + fake_greenhouse.py; sample_sources/ is synthetic test data
   Dockerfile, compose.yaml, DEPLOY.md
 .github/workflows/coverage.yml   CI: tests → build → smoke test → push image to GHCR on main
 ```
@@ -93,7 +98,8 @@ Matching is case-insensitive on whole words for the skill and every alias. Canon
 
 **Tools (plain functions the harness calls; each returns a dict):**
 ```python
-fetch(boards: list[str]) -> {"added": int, "updated": int, "removed": int, "errors": [str]}          # 5
+fetch(boards: list[str]) -> {"added": int, "updated": int, "removed": int, "errors": [str],
+                              "postings": int, "boards": {board: {...per-board counts}}}       # 5
 search(role: str, k: int = 5) -> {"postings": [{"posting_id", "company", "title", "url",
                                                 "score", "method", "passage_ids": [str]}]}    # 8
 compare(resume_text: str, posting_ids: list[str]) -> {

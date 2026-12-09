@@ -155,8 +155,9 @@ class Server(unittest.TestCase):
     def test_status_lists_sources_and_planned_work(self):
         data = json.loads(self.get("/api/status")[2])
         self.assertEqual(data["sources"][0]["id"], "sample")
-        self.assertIn("gap report (on SYNTHETIC postings)", data["built"])
-        self.assertIn("job posting fetch (Greenhouse)", data["planned"])
+        self.assertIn("gap report", data["built"])
+        self.assertIn("job posting fetch (Greenhouse, admin only)", data["built"])
+        self.assertIn("harness + run log", data["planned"])
 
     def test_search_route(self):
         data = json.loads(self.get("/api/search?q=optimization")[2])

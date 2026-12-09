@@ -1,0 +1,22 @@
+{
+  "about": "Greenhouse job boards Coverage fetches (issue #5, source S1). Public GET only, at most 1 request a second. Postings are kept only when the title matches a word in include_title and no word in exclude_title, so the data stays on tech roles a student could apply for. Proposed by Dylan on Dec 9, 2026; Alex to confirm in review.",
+  "include_title": ["data", "software", "engineer", "engineering", "developer", "analyst", "analytics", "security", "cloud", "devops", "IT", "systems", "support", "network", "infrastructure", "SRE", "QA", "machine learning", "platform", "backend", "frontend", "full stack", "full-stack", "database", "technical"],
+  "exclude_title": ["senior", "sr", "staff", "principal", "lead", "manager", "director", "head", "vp", "vice president", "distinguished", "architect", "phd"],
+  "boards": [
+    {"board": "mongodb", "company": "MongoDB"},
+    {"board": "datadog", "company": "Datadog"},
+    {"board": "squarespace", "company": "Squarespace"},
+    {"board": "peloton", "company": "Peloton"},
+    {"board": "betterment", "company": "Betterment"},
+    {"board": "oscar", "company": "Oscar Health"},
+    {"board": "zocdoc", "company": "Zocdoc"},
+    {"board": "flatironhealth", "company": "Flatiron Health"},
+    {"board": "stripe", "company": "Stripe"},
+    {"board": "robinhood", "company": "Robinhood"},
+    {"board": "lyft", "company": "Lyft"},
+    {"board": "pinterest", "company": "Pinterest"},
+    {"board": "affirm", "company": "Affirm"},
+    {"board": "figma", "company": "Figma"},
+    {"board": "brex", "company": "Brex"}
+  ]
+}

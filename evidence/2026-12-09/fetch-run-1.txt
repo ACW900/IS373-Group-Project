@@ -1,0 +1,24 @@
+# python3 app.py fetch   (first run, empty database, 2026-12-09T15:40:11Z)
+Fetching Greenhouse boards into /tmp/claude-1000/s/924977223453/scratchpad/evidence.db (at most 1 request a second)
+  mongodb          listed  438  kept   54  stored   54  (+54 ~0 -0, merged 0)
+  datadog          listed  393  kept   39  stored   37  (+37 ~0 -0, merged 2)
+  squarespace      listed   22  kept    1  stored    1  (+1 ~0 -0, merged 0)
+  peloton          listed   48  kept    9  stored    9  (+9 ~0 -0, merged 0)
+  betterment       listed   19  kept    1  stored    1  (+1 ~0 -0, merged 0)
+  oscar            listed  168  kept    5  stored    5  (+5 ~0 -0, merged 0)
+  zocdoc           listed   61  kept    3  stored    3  (+3 ~0 -0, merged 0)
+  flatironhealth   listed   27  kept    2  stored    2  (+2 ~0 -0, merged 0)
+  stripe           listed  735  kept  166  stored  153  (+153 ~0 -0, merged 13)
+  robinhood        listed  180  kept   25  stored   25  (+25 ~0 -0, merged 0)
+  lyft             listed  140  kept   25  stored   25  (+25 ~0 -0, merged 0)
+  pinterest        listed  137  kept   20  stored   20  (+20 ~0 -0, merged 0)
+  affirm           listed  225  kept   41  stored   41  (+41 ~0 -0, merged 0)
+  figma            listed  145  kept   29  stored   29  (+29 ~0 -0, merged 0)
+  brex             listed  264  kept   20  stored   18  (+18 ~0 -0, merged 2)
+{
+  "added": 423,
+  "updated": 0,
+  "removed": 0,
+  "errors": [],
+  "postings": 423
+}

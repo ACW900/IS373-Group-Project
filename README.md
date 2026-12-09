@@ -121,7 +121,7 @@ student input (target role + resume)
 | 1 | As a student, I enter a target role and my resume and see the postings that fit best. | Top 5 postings, each with company, title, link and fetch date | observed locally Dec 5, 2026 on SYNTHETIC P1–P5 ([evidence](evidence/2026-12-05/)); live postings wait for #5 | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
 | 2 | As a student, I see my skill coverage. | Score = skills the resume shows ÷ skills asked for in at least 2 matching postings, covered skills listed | observed locally Dec 5, 2026: 6/8 = 0.75 on all five fixtures, matching the hand count ([evidence](evidence/2026-12-05/)) | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
 | 3 | As a student, I see my gaps and where they come from. | Every gap names its postings and quotes the matched words | observed locally Dec 5, 2026: gaps Airflow (P1, P4) and AWS (P1, P5), each quote cut verbatim from its passage ([evidence](evidence/2026-12-05/)) | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) |
-| 4 | As an advisor, I re-run a search without piling up duplicates. | Fetching twice keeps the count the same; a closed posting is dropped | planned | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) |
+| 4 | As an advisor, I re-run a search without piling up duplicates. | Fetching twice keeps the count the same; a closed posting is dropped | observed locally Dec 9, 2026: a real fetch of 15 Greenhouse boards stored 423 postings, and a second fetch kept 423 with 0 added, 0 updated, 0 removed ([run 1](evidence/2026-12-09/fetch-run-1.txt), [run 2](evidence/2026-12-09/fetch-run-2.txt)); closed-posting removal and "a failed fetch keeps stored postings" checked by unit tests against a fake Greenhouse server ([tests](evidence/2026-12-09/unit-tests.txt)). Not yet hosted. | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) |
 | 5 | As an admin, I can see and limit what the agent does. | Each run logs its tool calls, sources and model calls and stops at the limit; an unapproved host is refused | planned | [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) |
 
 ---
@@ -153,7 +153,7 @@ Every part has an owner and a **different** reviewer. Agreed by both of us on De
 |---|---|---|---|---|
 | Glass-box engine + CI/CD + hosting (foundation) | Dylan | Alex | [#1](https://github.com/ACW900/IS373-Group-Project/issues/1) / [PR #3](https://github.com/ACW900/IS373-Group-Project/pull/3) | done, hosted |
 | Agent workflow for building it (issues → agent PRs → review) | Alex | Dylan | [#2](https://github.com/ACW900/IS373-Group-Project/issues/2) | open |
-| Fetch tool: Greenhouse postings, store, dedupe, re-fetch | Dylan | Alex | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | open |
+| Fetch tool: Greenhouse postings, store, dedupe, re-fetch | Dylan | Alex | [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | built on branch `dylan/5-greenhouse-fetch`, waiting for Alex's review |
 | Harness loop, guardrails, run log | Dylan | Alex | [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) | open |
 | Skills list, synthetic resume R1, postings P1–P5 | Alex | Dylan | [#7](https://github.com/ACW900/IS373-Group-Project/issues/7) | open |
 | Coverage and gap scoring + report page | Alex | Dylan | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) | built on branch `alex/8-coverage-report`, waiting for review |
@@ -201,7 +201,7 @@ Every part has an owner and a **different** reviewer. Agreed by both of us on De
 |---|---|---|---|---|
 | [#7](https://github.com/ACW900/IS373-Group-Project/issues/7) | Skills list, resume R1, postings P1–P5 | Alex | CI only ([PR #12](https://github.com/ACW900/IS373-Group-Project/pull/12) has no recorded review; Alex merged it) | merged Dec 3, closed Dec 5 |
 | [#8](https://github.com/ACW900/IS373-Group-Project/issues/8) | Coverage report page | Alex | Dylan approved [PR #13](https://github.com/ACW900/IS373-Group-Project/pull/13) (Dec 5) + CI | merged Dec 5, `observed hosted` |
-| [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | Fetch real postings | Dylan | Alex | not started (no branch or PR on Dec 8) |
+| [#5](https://github.com/ACW900/IS373-Group-Project/issues/5) | Fetch real postings | Dylan | Alex (review pending) | built Dec 9 on branch `dylan/5-greenhouse-fetch`; `observed locally` (79 unit tests pass, real fetch of 15 boards → 423 postings, re-fetch keeps 423, local Docker container serves them: [evidence](evidence/2026-12-09/)); not hosted until merged and fetched on the droplet |
 | [#6](https://github.com/ACW900/IS373-Group-Project/issues/6) | Harness loop + guardrails | Dylan | Alex | not started (no branch or PR on Dec 8) |
 
 **Eval on the hosted site (Dec 8, `observed hosted`, `POST /api/report` with the sample resume R1):**
@@ -228,7 +228,9 @@ Task: "Open coverage.trifffling.com. Use the sample resume and the role 'junior 
 
 - Issue: [#15](https://github.com/ACW900/IS373-Group-Project/issues/15) (opened Dec 8) · What we changed: in progress · Retry result: in progress
 
-**Still unfinished:** live postings (#5), the harness loop and guardrails (#6), E4 (vectors), the peer test and retry.
+**Live postings (#5, Dec 9):** once #5 is merged and fetched on the droplet, the page shows only real Greenhouse postings; we decided (Dylan, Dec 9) to take the SYNTHETIC P1–P5 off the page. Until the first fetch, the page says no postings have been fetched instead of falling back to P1–P5. P1–P5 stay in the repo for the unit tests and the eval cases above, so eval reruns ask for them on the API with `"data": "synthetic"`. **Finding:** on live postings, "junior data engineer" ranks poorly because "junior" is rare (5 of 423 postings, often "mentor junior engineers"), so keyword search weights it most; "data engineer" finds the real data engineering roles ([local report](evidence/2026-12-09/local-docker-report-data-engineer.json)). Vector ranking (E4, Demo Day) should fix it.
+
+**Still unfinished:** live postings on the hosted site (#5 review, merge, first fetch), the harness loop and guardrails (#6), E4 (vectors), the peer test and retry.
 
 **Changed / checked / next (Dec 8)**
 - **Changed:** the coverage report page went live (#8, PR #13), reviewed and approved by Dylan before merge. Issue #7 closed.
@@ -236,5 +238,7 @@ Task: "Open coverage.trifffling.com. Use the sample resume and the role 'junior 
 - **Next:** peer test and retry, final demo (Dec 8 or 10).
 
 **Help received:** Claude (an AI assistant) wrote the issue #7 fixtures and the issue #8 report code and tests for Alex, ran the hosted eval checks and drafted this section. Alex decided to merge PR #13 after Dylan's approval and to close #7; Claude clicked both on GitHub at Alex's request.
+
+**Help received (Dylan, Dec 9):** Claude (in Claude Code) worked for Dylan on #5: it made one test request to the Greenhouse API to confirm no key is needed, checked 30 candidate boards and proposed the 15 in `boards.json` and the title filter, wrote the fetch tool, store, fake Greenhouse server, tests and page changes, ran the real fetch and a local Docker check, and drafted the #5 rows here. The board list is a proposal for Alex to confirm in review.
 
 </details>

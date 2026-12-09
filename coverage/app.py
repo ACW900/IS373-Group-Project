@@ -8,9 +8,14 @@ them into traceable passages with the glass-box engine, and offers a side-by-sid
 keyword (BM25) vs. TF-IDF passage search.
 
 Report (issue #8): POST /api/report ranks postings for a target role and compares
-them with a resume (skill coverage and gaps, each quoted from a posting). Until the
-fetch tool (#5) lands, the postings are the SYNTHETIC fixtures P1-P5 (#7).
-Fetching live postings and the harness loop (#6) are NOT built yet.
+them with a resume (skill coverage and gaps, each quoted from a posting).
+
+Fetch (issue #5): `python3 app.py fetch [board ...]` pulls current postings from the
+Greenhouse Job Board API into SQLite (admin only: no web route fetches). The page's
+report runs only on those real postings. The SYNTHETIC fixtures P1-P5 (#7) are never
+shown on the page; the API serves them only when a request asks ("data": "synthetic"),
+so the eval cases E1-E6 stay repeatable.
+The harness loop (#6) is NOT built yet.
 
 Standard library only: no pip install needed. No Gemini calls are made yet.
 """
@@ -20,6 +25,7 @@ import json
 import mimetypes
 import os
 import sys
+import threading
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +35,7 @@ from glassbox.bm25 import BM25
 from glassbox.chunking import Chunk, Document, chunk_documents, load_documents
 from glassbox.config import DATA, ROOT, get_settings
 from glassbox.vectors import TfidfEmbedder, rank_by_similarity
+from posting_store import PostingStore
 from postings import load_fixture_postings, load_fixture_resume
 from report import MAX_RESUME_CHARS, MAX_ROLE_CHARS, Postings
 
@@ -60,8 +67,9 @@ class Index:
             "passage_count": len(self.passages),
             "has_key": settings.has_key,
             "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search",
-                      "skill coverage", "gap report (on SYNTHETIC postings)"],
-            "planned": ["job posting fetch (Greenhouse)", "meaning-based (vector) ranking", "harness + run log"],
+                      "skill coverage", "gap report", "job posting fetch (Greenhouse, admin only)"],
+            "planned": ["meaning-based (vector) ranking", "harness + run log"],
+            "postings": postings_status(),
         }
 
     def search(self, query: str, k: int = 5) -> dict:
@@ -90,8 +98,71 @@ def build_index(folder: Path) -> Index:
     return Index(docs, passages, BM25(texts), tfidf, [tfidf.embed(t) for t in texts] if tfidf else [])
 
 
+class LiveData:
+    """Live S1 postings from the fetch store, rebuilt when a new fetch run finishes.
+
+    Building the index over a few hundred postings takes a few seconds, so a rebuild runs
+    in a background thread and requests keep using the previous postings until it's done.
+    """
+
+    def __init__(self, store: PostingStore):
+        self.store = store
+        self.postings: Postings | None = None
+        self.summary = {"postings": 0, "boards": 0, "last_fetch": None, "run": 0}
+        self.lock = threading.Lock()
+
+    def refresh(self, block: bool = True) -> None:
+        latest = self.store.summary()
+        if latest["run"] == self.summary["run"] and (self.postings or not latest["postings"]):
+            return
+        if not self.lock.acquire(blocking=block):
+            return                      # another thread is already rebuilding
+        try:
+            # Greenhouse job IDs are global, so a clash between boards shouldn't happen; if it
+            # ever does, keep the first posting rather than fail to build the index.
+            rows, seen = [], set()
+            for row in self.store.load():
+                if row["posting_id"] not in seen:
+                    seen.add(row["posting_id"])
+                    rows.append(row)
+            self.postings = Postings(rows) if rows else None
+            self.summary = latest
+        finally:
+            self.lock.release()
+
+    def refresh_in_background(self) -> None:
+        if self.store.summary()["run"] != self.summary["run"] and not self.lock.locked():
+            threading.Thread(target=self.refresh, kwargs={"block": False}, daemon=True).start()
+
+
 INDEX = Index()
-POSTINGS: Postings | None = None   # built at start-up from the SYNTHETIC fixtures
+POSTINGS: Postings | None = None   # the SYNTHETIC fixtures P1-P5, for eval reruns only (never the page default)
+LIVE: LiveData | None = None       # fetched Greenhouse postings; None in tests unless a test sets it
+SYNTHETIC_LABEL = "SYNTHETIC postings P1-P5 (test data, not real jobs)"
+
+
+def postings_status() -> dict:
+    live = LIVE.summary if LIVE and LIVE.postings else None
+    return {"live": live["postings"] if live else 0, "boards": live["boards"] if live else 0,
+            "last_fetch": live["last_fetch"] if live else None,
+            "synthetic": len(POSTINGS.by_id) if POSTINGS else 0,
+            "default": "live" if live else "none"}
+
+
+NO_POSTINGS = ("No job postings have been fetched yet, so there is nothing to search. "
+               "An admin fetches them with `python3 app.py fetch`.")
+
+
+def pick_postings(wanted: str) -> tuple[Postings, str, str] | None:
+    """Real postings, or None if none have been fetched. Never falls back to the SYNTHETIC
+    fixtures: those are served only when the request asks for them (eval reruns)."""
+    if wanted == "synthetic":
+        return POSTINGS, "synthetic", SYNTHETIC_LABEL
+    if LIVE and LIVE.postings:
+        s = LIVE.summary
+        return LIVE.postings, "live", (f"Live Greenhouse postings: {s['postings']} tech roles from "
+                                       f"{s['boards']} company boards, fetched {str(s['last_fetch'])[:10]}")
+    return None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -128,9 +199,14 @@ class Handler(BaseHTTPRequestHandler):
         if url.path.startswith("/static/"):
             return self._static(url.path[len("/static/"):])
         if url.path == "/health":
+            if LIVE:
+                LIVE.refresh_in_background()
             return self._json({"status": "ok", **RELEASE, "has_key": settings.has_key,
-                               "sources": len(INDEX.documents), "passages": len(INDEX.passages)})
+                               "sources": len(INDEX.documents), "passages": len(INDEX.passages),
+                               "postings": postings_status()})
         if url.path == "/api/status":
+            if LIVE:
+                LIVE.refresh_in_background()
             return self._json({**INDEX.status(), **RELEASE})
         if url.path == "/api/sample-resume":
             return self._json({"label": "SYNTHETIC resume R1 (not a real person)", "text": load_fixture_resume()})
@@ -143,8 +219,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        """POST /api/report {"role", "resume"}. The resume is used for this answer only:
-        it is never stored, and request bodies are never logged."""
+        """POST /api/report {"role", "resume", "data"?}. The resume is used for this answer only:
+        it is never stored, and request bodies are never logged. "data" is "live" (the default:
+        real fetched postings) or "synthetic" (the P1-P5 fixtures, only for eval reruns)."""
         if urlparse(self.path).path != "/api/report":
             return self.send_error(404)
         try:
@@ -155,8 +232,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "send a JSON body under 64 KB"}, 413 if length > 0 else 400)
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8"))
-            role, resume = body.get("role", ""), body.get("resume", "")
-            if not isinstance(role, str) or not isinstance(resume, str):
+            role, resume, wanted = body.get("role", ""), body.get("resume", ""), body.get("data", "live")
+            if not isinstance(role, str) or not isinstance(resume, str) or wanted not in ("live", "synthetic"):
                 raise ValueError
         except (ValueError, AttributeError, UnicodeDecodeError):
             return self._json({"error": "expected JSON with text fields \"role\" and \"resume\""}, 400)
@@ -164,7 +241,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "enter a target role"}, 400)
         if len(role) > MAX_ROLE_CHARS or len(resume) > MAX_RESUME_CHARS:
             return self._json({"error": f"role is limited to {MAX_ROLE_CHARS} characters and resume to {MAX_RESUME_CHARS}"}, 413)
-        return self._json({**POSTINGS.report(role, resume), "data": "SYNTHETIC postings P1-P5 (test data, not real jobs)"})
+        if LIVE:
+            LIVE.refresh_in_background()
+        picked = pick_postings(wanted)
+        if picked is None:
+            return self._json({"error": NO_POSTINGS}, 503)
+        postings, kind, label = picked
+        return self._json({**postings.report(role, resume), "data": label, "data_kind": kind})
 
 
 def serve(port: int = settings.port, host: str = HOST) -> ThreadingHTTPServer:
@@ -173,12 +256,32 @@ def serve(port: int = settings.port, host: str = HOST) -> ThreadingHTTPServer:
     return server
 
 
-def main() -> int:
-    global INDEX, POSTINGS
+def fetch_command(boards: list[str]) -> int:
+    """`python3 app.py fetch [board ...]`: the only way postings get fetched (admin only)."""
+    from fetch import fetch   # imported here so the web server never loads the HTTP client
+    store = PostingStore()
+    print(f"Fetching Greenhouse boards into {store.path} (at most 1 request a second)")
+    result = fetch(boards or None, store=store)
+    print(json.dumps({k: v for k, v in result.items() if k != "boards"}, indent=2))
+    return 1 if result["errors"] else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    global INDEX, POSTINGS, LIVE
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["fetch"]:
+        return fetch_command(argv[1:])
+    if argv:
+        print("usage: python3 app.py            start the web server\n"
+              "       python3 app.py fetch [board ...]   fetch postings from Greenhouse (admin)")
+        return 2
     INDEX = build_index(SOURCES)
     POSTINGS = Postings(load_fixture_postings())
+    LIVE = LiveData(PostingStore())
+    LIVE.refresh()
     print(f"Imported {len(INDEX.documents)} sources → {len(INDEX.passages)} passages from {SOURCES}")
-    print(f"Loaded {len(POSTINGS.by_id)} SYNTHETIC postings for the report")
+    print(f"Loaded {LIVE.summary['postings']} live postings from {LIVE.store.path}"
+          + ("" if LIVE.postings else "  (none yet: run `python3 app.py fetch`)"))
     server = serve()
     print(f"\n  Coverage running →  http://localhost:{settings.port}\n  (Ctrl+C to stop)\n")
     try:

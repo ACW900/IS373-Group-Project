@@ -15,6 +15,7 @@ function emptyState(title, body) {
 
 // ---- report (issue #8) ----
 const postingName = {};   // posting_id -> "Title, Company" for gap citations
+const postingTag = {};    // posting_id -> short label: "P1" for test postings, the company for live ones
 
 function postingCard(p) {
   const card = el("article", "result");
@@ -29,7 +30,7 @@ function postingCard(p) {
     card.append(el("p", "pay none", `Pay: ${p.pay.text}`));
   }
   const tags = el("div", "tags");
-  tags.append(el("span", "tag", p.posting_id.toUpperCase()));
+  tags.append(el("span", "tag", p.source_id === "SYN" ? p.posting_id.toUpperCase() : `Greenhouse ${p.posting_id}`));
   p.skills.forEach((s) => tags.append(el("span", "tag sage", s)));
   card.append(tags);
   if (p.url) {
@@ -39,7 +40,7 @@ function postingCard(p) {
     link.append(a);
     card.append(link);
   } else {
-    card.append(el("p", "link muted", "SYNTHETIC test posting: there is no original to link to."));
+    card.append(el("p", "link muted", "No link to the original posting."));
   }
   return card;
 }
@@ -47,7 +48,7 @@ function postingCard(p) {
 function skillItem(item, withQuotes) {
   const li = el("li");
   li.append(el("span", "skill-name", item.skill),
-    el("span", "skill-count", `asked by ${item.postings.map((c) => c.posting_id.toUpperCase()).join(", ")}`));
+    el("span", "skill-count", `asked by ${item.postings.map((c) => postingTag[c.posting_id] || c.posting_id).join(", ")}`));
   if (withQuotes) {
     item.postings.forEach((c) => {
       const q = el("blockquote", "quote", `“${c.quote}”`);
@@ -66,7 +67,11 @@ function setMeter(ratio) {
 function renderReport(r) {
   const matches = $("matches");
   matches.textContent = "";
-  r.postings.forEach((p) => { postingName[p.posting_id] = `${p.title}, ${p.company}`; });
+  r.postings.forEach((p) => {
+    postingName[p.posting_id] = `${p.title}, ${p.company}`;
+    postingTag[p.posting_id] = p.source_id === "SYN" ? p.posting_id.toUpperCase() : p.company;
+  });
+  showDataNotice(r.data_kind, r.data);
   $("results-sub").textContent = r.postings.length
     ? `${r.postings.length} best ${r.postings.length === 1 ? "match" : "matches"} for "${r.role}"`
     : `No matches for "${r.role}"`;
@@ -109,6 +114,13 @@ function renderReport(r) {
 }
 
 
+function showDataNotice(kind, label) {
+  const notice = $("data-notice");
+  notice.textContent = "";
+  notice.append(el("strong", null, kind === "live" ? "Live data: " : "Note: "), document.createTextNode(
+    kind === "live" ? `${label}. Quotes are short excerpts; open the posting for the full text.` : label));
+}
+
 async function loadStatus() {
   try {
     const s = await (await fetch("/api/status")).json();
@@ -119,6 +131,12 @@ async function loadStatus() {
     $("stat-sources").textContent = s.sources.length;
     $("stat-passages").textContent = s.passage_count;
     $("stat-key").textContent = s.has_key ? "on" : "off";
+    const live = s.postings && s.postings.live;
+    if (live) {
+      showDataNotice("live", `${live} current tech roles from ${s.postings.boards} company career boards (Greenhouse), fetched ${String(s.postings.last_fetch).slice(0, 10)}`);
+    } else {
+      showDataNotice("none", "no job postings have been fetched yet, so searches will come back empty.");
+    }
     const version = `version ${String(s.commit).slice(0, 7)}`;
     $("version").textContent = `${version[0].toUpperCase()}${version.slice(1)} · built ${s.built_at}`;
     $("footer-version").textContent = version;

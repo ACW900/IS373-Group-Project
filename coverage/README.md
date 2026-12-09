@@ -1,6 +1,6 @@
 # Coverage: AI job finder (IS373 group project)
 
-The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). It has a **foundation** that imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side, and a **report** (issue #8) that ranks postings for a target role and shows skill coverage and gaps, each quoted from a posting. Until the fetch tool lands, the report runs on the SYNTHETIC fixtures P1–P5. Fetching live postings (#5) and the harness loop (#6) are **planned**.
+The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). It has a **foundation** that imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side, and a **report** (issue #8) that ranks postings for a target role and shows skill coverage and gaps, each quoted from a posting. The **fetch tool** (issue #5) pulls current postings from 15 Greenhouse company boards into SQLite (`python3 app.py fetch`, admin only); the page's report runs only on those real postings. The SYNTHETIC fixtures P1–P5 are kept for the unit tests and eval reruns (`"data": "synthetic"` on `POST /api/report`); the page never shows them. The harness loop (#6) is **planned**.
 
 - **Hosted:** https://coverage.trifffling.com (deployed by CI, see [DEPLOY.md](DEPLOY.md))
 - **Standard-library Python only.** No `pip install`, no model downloads.
@@ -15,6 +15,7 @@ Put source files (`.md` or `.txt`) in [`data/sources/`](data/sources/). It ships
 ```bash
 cd coverage
 python3 app.py                                  # http://localhost:8000
+python3 app.py fetch                            # fetch live postings into data/local/coverage.db (internet; ~15 s)
 python3 -m unittest discover -s tests -v        # no key or internet needed
 ```
 
@@ -23,10 +24,14 @@ python3 -m unittest discover -s tests -v        # no key or internet needed
 ```text
 app.py               web server: /health, /api/status, /api/search, /api/sample-resume, POST /api/report, the page
 report.py            issue #8 tools: search (rank postings), compare (coverage + gaps with quotes), pay, report
+fetch.py             issue #5 fetch tool: Greenhouse → strip HTML → title filter → dedupe → store
+posting_store.py     issue #5 SQLite store for fetched postings and the fetch-run log
+data/boards.json     the Greenhouse boards we fetch and the title filter (tech roles, no senior titles)
 glassbox/            retrieval engine reused from Dylan's individual app (see Provenance)
 static/              the page: index.html, style.css (blue/sage/white), app.js; no libraries
 data/sources/        our source files (empty for now)
-tests/               unit + server tests; sample_sources/ holds a synthetic test file only
+tests/               unit + server tests; sample_sources/ holds a synthetic test file only;
+                     fake_greenhouse.py stands in for the Greenhouse API (SYNTHETIC jobs)
 Dockerfile           image for the droplet
 compose.yaml         production service behind Traefik
 DEPLOY.md            droplet setup and deploy steps
@@ -47,11 +52,13 @@ The `glassbox/` engine and `tests/fake_gemini.py` are copied **unchanged** from 
 
 **Not copied:** the chat pipeline, answer generation, knowledge graph, the individual app's page, and all of its data (course handouts, Harbor Club fixtures, SQLite cache).
 
-**New for the group project:** `app.py`, `static/` (page, styles, script), `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
+**New for the group project:** `app.py`, `fetch.py`, `posting_store.py`, `tests/fake_greenhouse.py`, `static/` (page, styles, script), `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
 
 ## Limits
 
 - Search is exact over every passage; fine for a few hundred passages.
 - TF-IDF only captures word overlap, not meaning. Gemini vector matching comes later.
-- Sources are read at start-up; adding a file needs a redeploy.
+- Sources are read at start-up; adding a file needs a redeploy. Fetched postings are picked up without a restart.
+- Keyword ranking over live postings is weak for rare words: "junior data engineer" ranks by "junior" (in only 5 of 423 postings, often as "mentor junior engineers"), while "data engineer" finds the real data engineering roles. Vector ranking (Demo Day) should fix this.
+- The live data is whatever the 15 boards list that day, worldwide; the page shows each posting's location but doesn't filter by it.
 - Text inside sources is shown as text, never executed.
