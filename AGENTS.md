@@ -43,6 +43,7 @@ coverage/
     config.py             settings; reads the Gemini key from GEMINI_API_KEY_FILE or .env
   fetch.py                fetch tool (#5): Greenhouse → strip HTML → title filter → dedupe → store
   posting_store.py        SQLite store for fetched postings + fetch-run log (COVERAGE_DB, /data on the server)
+  harness.py              harness (#6): planner → guardrails → tool → run log, then the claim check
   postings.py, skills.py, report.py   posting shape + fixtures, skill matching, search/compare/report (#7, #8)
   static/                 the page: index.html (layout), style.css (blue/sage/white theme tokens in :root),
                           app.js (search, status, results); plain HTML/CSS/JS, no libraries
@@ -114,8 +115,11 @@ compare(resume_text: str, posting_ids: list[str]) -> {
 run(role: str, resume_text: str) -> {
     "report": {...},                       # built only from tool outputs
     "log": [{"tool", "input", "output_summary", "ms", "sources": [passage_id]}],
-    "model_calls": int, "stopped": None | "limit: <which>"}
+    "model_calls": int, "tool_calls": int,
+    "stopped": None | "limit: <which>" | "refused: <why>",
+    "dropped": [{"claim", "posting_id", "passage_id", "reason"}]}   # claims removed by the quote check
 ```
+Built in `coverage/harness.py`: a planner returns `{"tool", "input"}` steps (v1 `FixedPlan`; a model planner for Demo Day gets `TOOL_SPECS`), `Guardrails` checks each call, and `check_claims` drops any claim whose quote isn't verbatim in its passage.
 
 ## Rules for every change
 

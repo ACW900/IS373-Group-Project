@@ -15,7 +15,9 @@ Greenhouse Job Board API into SQLite (admin only: no web route fetches). The pag
 report runs only on those real postings. The SYNTHETIC fixtures P1-P5 (#7) are never
 shown on the page; the API serves them only when a request asks ("data": "synthetic"),
 so the eval cases E1-E6 stay repeatable.
-The harness loop (#6) is NOT built yet.
+Harness (issue #6): every report is one harness run (fetch → search → compare → report)
+inside guardrails, with a run log the page shows. `python3 app.py run "<role>" [resume.txt]
+[--live]` runs it from the CLI; only there can it re-fetch live postings.
 
 Standard library only: no pip install needed. No Gemini calls are made yet.
 """
@@ -35,6 +37,7 @@ from glassbox.bm25 import BM25
 from glassbox.chunking import Chunk, Document, chunk_documents, load_documents
 from glassbox.config import DATA, ROOT, get_settings
 from glassbox.vectors import TfidfEmbedder, rank_by_similarity
+from harness import FixedPlan, Harness
 from posting_store import PostingStore
 from postings import load_fixture_postings, load_fixture_resume
 from report import MAX_RESUME_CHARS, MAX_ROLE_CHARS, Postings
@@ -67,8 +70,9 @@ class Index:
             "passage_count": len(self.passages),
             "has_key": settings.has_key,
             "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search",
-                      "skill coverage", "gap report", "job posting fetch (Greenhouse, admin only)"],
-            "planned": ["meaning-based (vector) ranking", "harness + run log"],
+                      "skill coverage", "gap report", "job posting fetch (Greenhouse, admin only)",
+                      "harness + run log (fixed plan, guardrails, claim check)"],
+            "planned": ["meaning-based (vector) ranking", "model-chosen tool calls"],
             "postings": postings_status(),
         }
 
@@ -247,7 +251,11 @@ class Handler(BaseHTTPRequestHandler):
         if picked is None:
             return self._json({"error": NO_POSTINGS}, 503)
         postings, kind, label = picked
-        return self._json({**postings.report(role, resume), "data": label, "data_kind": kind})
+        run = Harness(postings, data_label=label).run(role, resume)   # stored postings only: no network
+        trace = {k: run[k] for k in ("log", "model_calls", "tool_calls", "stopped", "dropped")}
+        if run["stopped"]:
+            return self._json({"error": f"The run stopped: {run['stopped']}", "run": trace}, 500)
+        return self._json({**run["report"], "data": label, "data_kind": kind, "run": trace})
 
 
 def serve(port: int = settings.port, host: str = HOST) -> ThreadingHTTPServer:
@@ -266,14 +274,52 @@ def fetch_command(boards: list[str]) -> int:
     return 1 if result["errors"] else 0
 
 
+def run_command(args: list[str]) -> int:
+    """`python3 app.py run "<role>" [resume.txt] [--live] [--synthetic]`: one harness run, log printed.
+    --live re-fetches every board first (admin, network); --synthetic uses P1-P5."""
+    from fetch import fetch   # admin path only
+    flags = {a for a in args if a.startswith("--")}
+    rest = [a for a in args if not a.startswith("--")]
+    if not rest or flags - {"--live", "--synthetic"}:
+        print('usage: python3 app.py run "<role>" [resume.txt] [--live] [--synthetic]')
+        return 2
+    role = rest[0]
+    resume = Path(rest[1]).read_text(encoding="utf-8") if len(rest) > 1 else load_fixture_resume()
+    store = PostingStore()
+    if "--synthetic" in flags:
+        postings, label = Postings(load_fixture_postings()), SYNTHETIC_LABEL
+    else:
+        rows = store.load()
+        postings, label = (Postings(rows) if rows else None), "stored Greenhouse postings"
+    if postings is None and "--live" not in flags:
+        print(NO_POSTINGS)
+        return 1
+    live = None
+    if "--live" in flags:
+        live = lambda boards, hosts, base: fetch(boards, store=store, allowed_hosts=hosts, base_url=base)  # noqa: E731
+    harness = Harness(postings or Postings([]), live_fetch=live, reload=lambda: Postings(store.load()),
+                      data_label=label)
+    run = harness.run(role, resume, FixedPlan(role, fetch_mode="live" if "--live" in flags else "stored"))
+    for e in run["log"]:
+        print(f"  {e['step']}. {e['tool']:8} {e['status']:8} {e['ms']:7.1f} ms  in={e['input']}  out={e['output_summary']}"
+              f"  sources={len(e['sources'])}")
+    print(json.dumps({k: run[k] for k in ("model_calls", "tool_calls", "stopped", "dropped")}))
+    if run["report"] and run["report"]["coverage"]:
+        print("score:", run["report"]["coverage"]["score"])
+    return 1 if run["stopped"] else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     global INDEX, POSTINGS, LIVE
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["fetch"]:
         return fetch_command(argv[1:])
+    if argv[:1] == ["run"]:
+        return run_command(argv[1:])
     if argv:
         print("usage: python3 app.py            start the web server\n"
-              "       python3 app.py fetch [board ...]   fetch postings from Greenhouse (admin)")
+              "       python3 app.py fetch [board ...]   fetch postings from Greenhouse (admin)\n"
+              '       python3 app.py run "<role>" [resume.txt] [--live] [--synthetic]   one harness run (admin)')
         return 2
     INDEX = build_index(SOURCES)
     POSTINGS = Postings(load_fixture_postings())

@@ -1,0 +1,112 @@
+# cd coverage && python3 -m unittest discover -s tests -v   (2026-12-09T16:09:22Z, branch dylan/6-harness)
+test_frontmatter_and_links_removed (test_coverage.Chunking) ... ok
+test_paragraph_ids_are_stable_and_traceable (test_coverage.Chunking) ... ok
+test_small_paragraphs_are_glued_until_limit (test_coverage.Chunking) ... ok
+test_import_gives_traceable_passages (test_coverage.ImportAndSearch) ... ok
+test_missing_or_empty_folder_imports_nothing (test_coverage.ImportAndSearch) ... ok
+test_query_length_and_k_are_bounded (test_coverage.ImportAndSearch) ... ok
+test_reimport_is_stable (test_coverage.ImportAndSearch) ... ok
+test_search_returns_source_and_passage_ids (test_coverage.ImportAndSearch) ... ok
+test_bm25_prefers_exact_terms (test_coverage.Retrieval) ... ok
+test_cosine_and_normalize (test_coverage.Retrieval) ... ok
+test_tfidf_ranks_word_overlap (test_coverage.Retrieval) ... ok
+test_health (test_coverage.Server) ... ok
+test_page_and_traversal_guard (test_coverage.Server) ... ok
+test_page_assets_are_served (test_coverage.Server) ... ok
+test_search_route (test_coverage.Server) ...   "GET /api/search?q=optimization HTTP/1.1" 200 -
+ok
+test_status_lists_sources_and_planned_work (test_coverage.Server) ...   "GET /api/status HTTP/1.1" 200 -
+ok
+test_bad_key_is_clear_error (test_coverage.StoreAndGemini) ... ok
+test_embed_with_fake_gemini (test_coverage.StoreAndGemini) ... ok
+test_embedding_cache_round_trip (test_coverage.StoreAndGemini) ... ok
+test_closed_postings_are_removed_and_changes_updated (test_fetch.FetchTool) ... ok
+test_each_run_is_logged (test_fetch.FetchTool) ... ok
+test_failed_fetch_never_wipes_stored_postings (test_fetch.FetchTool) ... ok
+test_fetching_twice_keeps_the_count (test_fetch.FetchTool) ... ok
+test_first_fetch_stores_clean_postings_with_provenance (test_fetch.FetchTool) ... ok
+test_generic_user_agent_and_rate_limit (test_fetch.FetchTool) ... ok
+test_passage_ids_link_back_to_the_posting (test_fetch.FetchTool) ... ok
+test_reading_a_missing_store_creates_nothing (test_fetch.FetchTool) ... ok
+test_unknown_and_missing_boards_are_errors (test_fetch.FetchTool) ... ok
+test_only_allowlisted_hosts (test_fetch.Guards) ... ok
+test_throttle_spaces_requests_one_second_apart (test_fetch.Guards) ... ok
+test_bad_data_choice_is_refused (test_fetch.LiveReport) ...   "POST /api/report HTTP/1.1" 400 -
+ok
+test_cli_rejects_unknown_commands (test_fetch.LiveReport) ... ok
+test_health_and_status_count_live_postings (test_fetch.LiveReport) ... ok
+test_live_postings_are_the_default (test_fetch.LiveReport) ...   "POST /api/report HTTP/1.1" 200 -
+ok
+test_no_web_route_fetches (test_fetch.LiveReport) ...   "GET /api/fetch HTTP/1.1" 404 -
+ok
+test_synthetic_postings_on_request (test_fetch.LiveReport) ...   "POST /api/report HTTP/1.1" 200 -
+ok
+test_boards_file_is_valid (test_fetch.TextAndFilter) ... ok
+test_html_is_unescaped_and_stripped (test_fetch.TextAndFilter) ... ok
+test_title_filter_keeps_student_tech_roles (test_fetch.TextAndFilter) ... ok
+test_e1_airflow_is_required_by_p1_and_missing_from_r1 (test_fixtures.EvalSetPreconditions) ... ok
+test_e2_p2_says_postgres_not_postgresql (test_fixtures.EvalSetPreconditions) ... ok
+test_e3_hand_count (test_fixtures.EvalSetPreconditions) ... ok
+test_e4_p4_is_a_paraphrased_role (test_fixtures.EvalSetPreconditions) ... ok
+test_e5_only_p3_has_no_pay (test_fixtures.EvalSetPreconditions) ... ok
+test_e6_p5_contains_the_injection_as_text (test_fixtures.EvalSetPreconditions) ... ok
+test_each_posting_mentions_exactly_the_hand_counted_skills (test_fixtures.Fixtures) ... ok
+test_every_fixture_file_says_synthetic (test_fixtures.Fixtures) ... ok
+test_every_match_can_be_quoted_from_one_passage (test_fixtures.Fixtures) ... ok
+test_passage_ids_follow_the_contract_and_are_stable (test_fixtures.Fixtures) ... ok
+test_postings_use_the_shared_shape (test_fixtures.Fixtures) ... ok
+test_resume_r1_lists_exactly_its_skills (test_fixtures.Fixtures) ... ok
+test_alias_maps_to_canonical_name (test_fixtures.Matching) ... ok
+test_case_insensitive_and_symbols (test_fixtures.Matching) ... ok
+test_whole_words_only (test_fixtures.Matching) ... ok
+test_issue_examples_are_aliases (test_fixtures.SkillsList) ... ok
+test_no_term_belongs_to_two_skills (test_fixtures.SkillsList) ... ok
+test_size_and_shape (test_fixtures.SkillsList) ... ok
+test_claim_without_a_verbatim_quote_is_dropped_and_logged (test_harness.ClaimCheck) ... ok
+test_pay_quote_must_be_in_the_passage (test_harness.ClaimCheck) ... ok
+test_call_limit_stops_the_run_cleanly (test_harness.Guards) ... ok
+test_fetch_to_an_unapproved_host_is_refused (test_harness.Guards) ... ok
+ok
+test_model_call_limit (test_harness.Guards) ... ok
+test_unknown_tool_is_refused (test_harness.Guards) ... ok
+test_web_runs_cannot_fetch_live (test_harness.Guards) ... ok
+test_another_planner_can_drive_the_same_tools (test_harness.Plan) ... ok
+test_fixed_plan_runs_four_logged_tool_calls (test_harness.Plan) ... ok
+test_log_names_the_postings_and_passages_used (test_harness.Plan) ... ok
+test_report_matches_the_report_tool (test_harness.Plan) ... ok
+test_resume_is_never_logged (test_harness.Plan) ... ok
+test_tool_specs_match_the_tools (test_harness.Plan) ... ok
+test_injection_changes_neither_plan_nor_report (test_harness.PostingTextIsData) ... ok
+test_asked_means_at_least_two_postings (test_report.Compare) ... ok
+test_e1_airflow_is_a_gap_citing_p1 (test_report.Compare) ... ok
+test_e2_postgres_counts_as_postgresql_and_is_covered (test_report.Compare) ... ok
+test_e3_score_matches_the_hand_count (test_report.Compare) ... ok
+test_e6_injection_sentence_changes_nothing (test_report.Compare) ... ok
+test_empty_resume_covers_nothing (test_report.Compare) ... ok
+test_every_claim_has_a_passage_and_a_verbatim_quote (test_report.Compare) ... ok
+test_unknown_and_repeated_ids_are_ignored (test_report.Compare) ... ok
+test_long_sentence_is_cut_at_spaces (test_report.Quotes) ... ok
+test_quote_is_the_sentence_and_ignores_dots_inside_words (test_report.Quotes) ... ok
+test_bad_input_is_refused (test_report.ReportServer) ...   "POST /api/report HTTP/1.1" 400 -
+ok
+test_get_on_report_is_not_found (test_report.ReportServer) ...   "GET /api/report HTTP/1.1" 404 -
+ok
+test_oversized_body_is_refused_without_reading_it (test_report.ReportServer) ...   "POST /api/report HTTP/1.1" 413 -
+ok
+test_page_never_falls_back_to_synthetic_postings (test_report.ReportServer) ...   "POST /api/report HTTP/1.1" 503 -
+ok
+test_report_route (test_report.ReportServer) ...   "POST /api/report HTTP/1.1" 200 -
+ok
+test_sample_resume_is_labeled_synthetic (test_report.ReportServer) ...   "GET /api/sample-resume HTTP/1.1" 200 -
+ok
+test_e5_p3_pay_is_not_stated (test_report.SearchAndReport) ... ok
+test_report_does_not_repost_full_descriptions (test_report.SearchAndReport) ... ok
+test_report_has_what_the_page_shows (test_report.SearchAndReport) ... ok
+test_report_without_resume_has_no_coverage (test_report.SearchAndReport) ... ok
+test_search_is_bounded (test_report.SearchAndReport) ... ok
+test_search_uses_the_contract_shape (test_report.SearchAndReport) ... ok
+
+----------------------------------------------------------------------
+Ran 94 tests in 4.199s
+
+OK

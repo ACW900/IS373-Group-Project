@@ -1,0 +1,15 @@
+# python3 app.py run "data engineer"   (stored real postings from the Dec 9 fetch, SYNTHETIC resume R1, 2026-12-09T16:09:16Z)
+  1. fetch    ok           0.0 ms  in={'mode': 'stored'}  out={'postings': 423, 'data': 'stored Greenhouse postings'}  sources=0
+  2. search   ok           3.5 ms  in={'role': 'data engineer', 'k': 5}  out={'postings': ['8414409', '8931413002', '8213988', '8209970', '8302024']}  sources=20
+  3. compare  ok           1.5 ms  in={'posting_ids': ['8414409', '8931413002', '8213988', '8209970', '8302024'], 'resume_chars': 564}  out={'covered': 2, 'gaps': 1, 'score': {'covered': 2, 'asked': 3, 'ratio': 0.67}}  sources=10
+  4. report   ok           0.1 ms  in={}  out={'postings': 5, 'with_pay': 3}  sources=3
+{"model_calls": 0, "tool_calls": 4, "stopped": null, "dropped": []}
+score: {'covered': 2, 'asked': 3, 'ratio': 0.67}
+
+# python3 app.py run "junior data engineer" --synthetic   (P1-P5: same report as the Dec 8 eval)
+  1. fetch    ok           0.0 ms  in={'mode': 'stored'}  out={'postings': 5, 'data': 'SYNTHETIC postings P1-P5 (test data, not real jobs)'}  sources=0
+  2. search   ok           0.2 ms  in={'role': 'junior data engineer', 'k': 5}  out={'postings': ['p1', 'p5', 'p2', 'p4']}  sources=1
+  3. compare  ok           1.3 ms  in={'posting_ids': ['p1', 'p5', 'p2', 'p4'], 'resume_chars': 564}  out={'covered': 5, 'gaps': 2, 'score': {'covered': 5, 'asked': 7, 'ratio': 0.71}}  sources=15
+  4. report   ok           0.1 ms  in={}  out={'postings': 4, 'with_pay': 4}  sources=4
+{"model_calls": 0, "tool_calls": 4, "stopped": null, "dropped": []}
+score: {'covered': 5, 'asked': 7, 'ratio': 0.71}

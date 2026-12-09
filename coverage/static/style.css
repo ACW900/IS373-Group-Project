@@ -202,3 +202,11 @@ mark { background: #fff3c4; color: inherit; padding: 0 2px; border-radius: 3px; 
 .skill-count { font-size: .8rem; color: var(--muted); margin-left: 6px; }
 .quote { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--sage); font-size: .85rem; }
 .quote cite { display: block; font-style: normal; font-size: .75rem; color: var(--muted); }
+
+/* run log (issue #6) */
+.run-log { margin-top: 20px; overflow-x: auto; }
+.log-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.log-table th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.log-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.log-table tr.refused td { color: var(--ink); background: var(--sage-soft); }
+.run-facts { font-size: .8rem; margin: 10px 0 0; }
