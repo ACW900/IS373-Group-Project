@@ -49,6 +49,19 @@ curl -s https://coverage.trifffling.com/health    # public: expect "status": "ok
 
 After later merges to `main`, run the same `pull && up -d` to update, or let the timer below do it.
 
+## Fetching live postings (admin, issue #5)
+
+The page shows live Greenhouse postings once someone has fetched them. Nothing on the public page can trigger a fetch; it only runs from this command, inside the running container, and writes to the `coverage-data` volume (`/data/coverage.db`):
+
+```bash
+cd /opt/coverage-checker
+sudo docker compose exec prod python app.py fetch            # all 15 boards in data/boards.json, ~15 s
+sudo docker compose exec prod python app.py fetch lyft figma # or only some boards
+curl -s http://127.0.0.1:8094/health                         # "postings": {"live": <n>, ...}
+```
+
+It makes one request a second to `boards-api.greenhouse.io` (public, no key) and prints added / updated / removed counts per board. A board that fails keeps its stored postings, and the exit code is 1. The server notices the new fetch on its next request and rebuilds its index in the background (a few seconds), so no restart is needed. Postings survive image updates because they live on the volume. Run it again whenever you want fresher postings: re-fetching keeps the count stable and drops postings that closed.
+
 ## Automatic updates (systemd timer)
 
 Every 5 minutes, a systemd timer on the droplet pulls `:prod` and restarts the container **only if the image changed**. So a merge to `main` is live within about 5 minutes of CI going green. GitHub still has no SSH key to the server, and nothing extra runs with access to the Docker socket. The units are in [`deploy/`](deploy/).

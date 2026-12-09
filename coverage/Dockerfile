@@ -12,17 +12,18 @@ RUN apt-get update \
     && mkdir -p /data && chown 10001:10001 /data
 
 WORKDIR /app
-COPY app.py postings.py report.py skills.py ./
+COPY app.py fetch.py posting_store.py postings.py report.py skills.py ./
 COPY glassbox ./glassbox
 COPY static ./static
 COPY data/sources ./data/sources
-COPY data/skills.json ./data/skills.json
+COPY data/skills.json data/boards.json ./data/
 COPY data/fixtures ./data/fixtures
 
 ARG COMMIT_SHA=local
 ARG BUILT_AT=unavailable
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HOST=0.0.0.0 PORT=8000 \
+    COVERAGE_DB=/data/coverage.db \
     COMMIT_SHA=$COMMIT_SHA BUILT_AT=$BUILT_AT
 LABEL org.opencontainers.image.source="https://github.com/ACW900/IS373-Group-Project" \
       org.opencontainers.image.description="IS373 group project: Coverage, an AI job finder" \

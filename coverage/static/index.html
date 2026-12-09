@@ -67,7 +67,7 @@
         <h2>Your results</h2>
         <p id="results-sub">Enter a target role above to see matching postings.</p>
       </div>
-      <p class="notice"><strong>Demo data:</strong> results come from 5 SYNTHETIC test postings (P1–P5) that we wrote with known answers. They are not real jobs. Live postings from company career boards come next.</p>
+      <p class="notice" id="data-notice"><strong>Live data:</strong> current postings from company career boards (Greenhouse).</p>
       <div class="results-grid">
         <div class="card panel">
           <h3>Matching postings</h3>
@@ -125,7 +125,7 @@
         <p>Coverage only uses official job APIs that companies and the government publish for this purpose.</p>
       </div>
       <div class="sources">
-        <div class="card source"><h3>Greenhouse Job Board API</h3><p>Published postings from company career boards.</p><span class="tag sage">First source</span></div>
+        <div class="card source"><h3>Greenhouse Job Board API</h3><p>Published postings from 15 company career boards, tech roles only. Fetched by an admin, at most one request a second.</p><span class="tag sage">Live</span></div>
         <div class="card source"><h3>Lever Postings API</h3><p>Published postings for companies that hire through Lever.</p><span class="tag">Planned</span></div>
         <div class="card source"><h3>USAJOBS API</h3><p>Federal IT and data roles.</p><span class="tag">Planned</span></div>
       </div>

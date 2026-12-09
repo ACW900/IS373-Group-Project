@@ -1,0 +1,244 @@
+{
+    "role": "data engineer",
+    "postings": [
+        {
+            "posting_id": "8414409",
+            "company": "Flatiron Health",
+            "title": "Software Engineer (m/w/d)",
+            "url": "https://flatiron.com/careers/open-positions/job?gh_jid=8414409",
+            "score": 1.1701,
+            "method": "keyword (BM25)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-flatironhealth-8414409#1",
+                "s1-flatironhealth-8414409#3",
+                "s1-flatironhealth-8414409#5"
+            ],
+            "location": "Berlin office",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "AWS",
+                "Agile",
+                "Airflow",
+                "C#",
+                "Python",
+                "SQL",
+                "Snowflake",
+                "Spark",
+                "dbt"
+            ]
+        },
+        {
+            "posting_id": "8931413002",
+            "company": "Lyft",
+            "title": "Data Engineer",
+            "url": "https://app.careerpuck.com/job-board/lyft/job/8931413002?gh_jid=8931413002",
+            "score": 1.1648,
+            "method": "keyword (BM25)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-lyft-8931413002#1",
+                "s1-lyft-8931413002#2",
+                "s1-lyft-8931413002#3",
+                "s1-lyft-8931413002#5",
+                "s1-lyft-8931413002#6"
+            ],
+            "location": "Toronto, Canada",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-lyft-8931413002#11",
+                "quote": "The expected base pay range for this position in the Toronto area is CAD $108,000 - CAD $135,000, not inclusive of potential equity offering, bonus or benefits."
+            },
+            "skills": [
+                "Airflow",
+                "CI/CD",
+                "Java",
+                "Kafka",
+                "Linux",
+                "NoSQL",
+                "PostgreSQL",
+                "Python",
+                "SQL"
+            ]
+        },
+        {
+            "posting_id": "8213988",
+            "company": "Pinterest",
+            "title": "Data Analytics Engineer II",
+            "url": "https://www.pinterestcareers.com/jobs/?gh_jid=8213988",
+            "score": 1.1398,
+            "method": "keyword (BM25)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-pinterest-8213988#2",
+                "s1-pinterest-8213988#3",
+                "s1-pinterest-8213988#4",
+                "s1-pinterest-8213988#7",
+                "s1-pinterest-8213988#8"
+            ],
+            "location": "San Francisco, CA, US; Remote, US",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-pinterest-8213988#10",
+                "quote": "$123,696\u2014$254,667 USD"
+            },
+            "skills": [
+                "ETL",
+                "Python",
+                "SQL"
+            ]
+        },
+        {
+            "posting_id": "8209970",
+            "company": "Stripe",
+            "title": "Software Engineer, Stripe Data Pipeline",
+            "url": "https://stripe.com/jobs/search?gh_jid=8209970",
+            "score": 1.1379,
+            "method": "keyword (BM25)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-stripe-8209970#2",
+                "s1-stripe-8209970#3"
+            ],
+            "location": "Bangalore",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": []
+        },
+        {
+            "posting_id": "8302024",
+            "company": "Oscar Health",
+            "title": "Operations Engineer II",
+            "url": "https://oscarhealth.com/careers/jobs?gh_jid=8302024",
+            "score": 1.1352,
+            "method": "keyword (BM25)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-oscar-8302024#1",
+                "s1-oscar-8302024#2",
+                "s1-oscar-8302024#3",
+                "s1-oscar-8302024#4",
+                "s1-oscar-8302024#5"
+            ],
+            "location": "New York, New York, United States",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-oscar-8302024#2",
+                "quote": "Pay Transparency: The base pay for this role is: $135,792 - $178,227 per year."
+            },
+            "skills": [
+                "Python",
+                "SQL"
+            ]
+        }
+    ],
+    "coverage": {
+        "covered": [
+            {
+                "skill": "Python",
+                "postings": [
+                    {
+                        "posting_id": "8414409",
+                        "passage_id": "s1-flatironhealth-8414409#5",
+                        "quote": "Python, C#, SQL), but are also language agnostic and willing to pick up new"
+                    },
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#6",
+                        "quote": "roles - Proficiency in at least one backend programming language (e.g., Python, Go, Java) - Good understanding of distributed systems, microservices, and"
+                    },
+                    {
+                        "posting_id": "8213988",
+                        "passage_id": "s1-pinterest-8213988#7",
+                        "quote": "- Experience using SQL and Python, R or a comparable programming language to work with large, high-dimensional"
+                    },
+                    {
+                        "posting_id": "8302024",
+                        "passage_id": "s1-oscar-8302024#4",
+                        "quote": "or QA engineer) - 3+ years of experience in SQL - 3+ years of experience Python"
+                    }
+                ]
+            }
+        ],
+        "gaps": [
+            {
+                "skill": "SQL",
+                "postings": [
+                    {
+                        "posting_id": "8414409",
+                        "passage_id": "s1-flatironhealth-8414409#5",
+                        "quote": "Python, C#, SQL), but are also language agnostic and willing to pick up new programming"
+                    },
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#6",
+                        "quote": "understanding of distributed systems, microservices, and database design (SQL and NoSQL)."
+                    },
+                    {
+                        "posting_id": "8213988",
+                        "passage_id": "s1-pinterest-8213988#7",
+                        "quote": "- Experience using SQL and Python, R or a comparable programming language to work with large,"
+                    },
+                    {
+                        "posting_id": "8302024",
+                        "passage_id": "s1-oscar-8302024#4",
+                        "quote": "lead, systems lead, engineer, or QA engineer) - 3+ years of experience in SQL - 3+ years of experience"
+                    }
+                ]
+            },
+            {
+                "skill": "Airflow",
+                "postings": [
+                    {
+                        "posting_id": "8414409",
+                        "passage_id": "s1-flatironhealth-8414409#6",
+                        "quote": "and/or Airflow - You act as an expert in your domain area, and as a partner with product"
+                    },
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#5",
+                        "quote": "- Work with orchestration frameworks (e.g., Airflow) to schedule and monitor reliable, production-grade data workflows."
+                    }
+                ]
+            }
+        ],
+        "score": {
+            "covered": 1,
+            "asked": 3,
+            "ratio": 0.33
+        }
+    },
+    "min_postings": 2,
+    "data": "Live Greenhouse postings: 423 tech roles from 15 company boards, fetched 2026-12-09",
+    "data_kind": "live"
+}

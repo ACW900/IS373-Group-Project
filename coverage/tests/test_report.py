@@ -160,12 +160,19 @@ class ReportServer(unittest.TestCase):
             return err.code, json.loads(err.read())
 
     def test_report_route(self):
-        status, data = self.post(json.dumps({"role": "junior data engineer",
+        status, data = self.post(json.dumps({"role": "junior data engineer", "data": "synthetic",
                                              "resume": load_fixture_resume()}).encode())
         self.assertEqual(status, 200)
         self.assertIn("SYNTHETIC", data["data"])
         self.assertEqual(data["postings"][0]["posting_id"], "p1")
         self.assertEqual(skills_of(data["coverage"]["gaps"]), {"Airflow", "AWS"})
+
+    def test_page_never_falls_back_to_synthetic_postings(self):
+        # No live postings fetched (app.LIVE is None here): the default answer is a clear
+        # error, not the SYNTHETIC fixtures.
+        status, data = self.post(json.dumps({"role": "data engineer", "resume": ""}).encode())
+        self.assertEqual(status, 503)
+        self.assertIn("No job postings have been fetched", data["error"])
 
     def test_bad_input_is_refused(self):
         self.assertEqual(self.post(b"not json")[0], 400)

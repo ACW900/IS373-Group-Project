@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+secrets/
+# fetched postings (python3 app.py fetch) when run locally
+coverage/data/local/
