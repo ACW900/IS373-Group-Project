@@ -60,6 +60,13 @@ sudo docker compose exec prod python app.py fetch lyft figma # or only some boar
 curl -s http://127.0.0.1:8094/health                         # "postings": {"live": <n>, ...}
 ```
 
+**Daily fetch (systemd timer):** [`deploy/coverage-fetch.timer`](deploy/) runs the same command every day at 11:00 UTC (6 a.m. Eastern), so nobody has to run it by hand. Install once, which also runs the first fetch right away:
+
+```bash
+cd /tmp && for f in coverage-fetch.service coverage-fetch.timer; do curl -fsSLO "https://raw.githubusercontent.com/ACW900/IS373-Group-Project/main/coverage/deploy/$f"; done && sudo install -m 644 coverage-fetch.service coverage-fetch.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now coverage-fetch.timer && sudo systemctl start coverage-fetch.service
+journalctl -u coverage-fetch.service -n 25 --no-pager   # what the last fetch did
+```
+
 It makes one request a second to `boards-api.greenhouse.io` (public, no key) and prints added / updated / removed counts per board. A board that fails keeps its stored postings, and the exit code is 1. The server notices the new fetch on its next request and rebuilds its index in the background (a few seconds), so no restart is needed. Postings survive image updates because they live on the volume. Run it again whenever you want fresher postings: re-fetching keeps the count stable and drops postings that closed.
 
 ## Automatic updates (systemd timer)
