@@ -166,6 +166,10 @@ class ReportServer(unittest.TestCase):
         self.assertIn("SYNTHETIC", data["data"])
         self.assertEqual(data["postings"][0]["posting_id"], "p1")
         self.assertEqual(skills_of(data["coverage"]["gaps"]), {"Airflow", "AWS"})
+        # every answer is one harness run, and its log comes back with it (issue #6)
+        self.assertEqual([e["tool"] for e in data["run"]["log"]], ["fetch", "search", "compare", "report"])
+        self.assertEqual((data["run"]["model_calls"], data["run"]["stopped"], data["run"]["dropped"]), (0, None, []))
+        self.assertNotIn("Python", json.dumps(data["run"]["log"][2]["input"]))   # resume not echoed
 
     def test_page_never_falls_back_to_synthetic_postings(self):
         # No live postings fetched (app.LIVE is None here): the default answer is a clear

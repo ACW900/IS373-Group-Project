@@ -121,6 +121,35 @@ function showDataNotice(kind, label) {
     kind === "live" ? `${label}. Quotes are short excerpts; open the posting for the full text.` : label));
 }
 
+// ---- run log (issue #6) ----
+function describe(v) {
+  if (v == null) return "";
+  if (typeof v !== "object") return String(v);
+  return Object.entries(v).map(([k, x]) => `${k}: ${Array.isArray(x) ? (x.length > 6 ? `${x.length} items` : x.join(", ")) : (x && typeof x === "object" ? describe(x) : x)}`).join(" · ");
+}
+
+function renderRun(run) {
+  const box = $("run-log");
+  box.textContent = "";
+  if (!run) return;
+  const table = el("table", "log-table");
+  const head = el("tr");
+  ["#", "Tool", "In", "Out", "Passages", "Time"].forEach((h) => head.append(el("th", null, h)));
+  table.append(head);
+  run.log.forEach((e) => {
+    const row = el("tr", e.status === "ok" ? null : "refused");
+    row.append(el("td", "mono", String(e.step)), el("td", "mono", e.tool), el("td", null, describe(e.input)),
+      el("td", null, describe(e.output_summary)), el("td", "mono", String(e.sources.length)), el("td", "mono", `${e.ms} ms`));
+    table.append(row);
+  });
+  box.append(table);
+  const facts = [`${run.tool_calls} tool calls`, `${run.model_calls} model calls`,
+    run.stopped ? `stopped: ${run.stopped}` : "finished",
+    run.dropped.length ? `${run.dropped.length} claims dropped (no verbatim quote)` : "every claim checked against its passage"];
+  box.append(el("p", "run-facts muted", facts.join(" · ")));
+  run.dropped.forEach((d) => box.append(el("p", "run-facts muted", `Dropped ${d.claim} (${d.posting_id || "—"}): ${d.reason}`)));
+}
+
 async function loadStatus() {
   try {
     const s = await (await fetch("/api/status")).json();
@@ -160,6 +189,7 @@ $("search-form").addEventListener("submit", async (e) => {
       body: JSON.stringify({ role, resume: $("resume").value }),
     });
     const data = await res.json();
+    renderRun(data.run);
     if (!res.ok) throw new Error(data.error || "error");
     renderReport(data);
   } catch (err) {

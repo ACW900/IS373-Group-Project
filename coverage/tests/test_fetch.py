@@ -252,7 +252,8 @@ class LiveReport(unittest.TestCase):
             health = json.loads(resp.read())
         self.assertEqual(health["postings"]["live"], 4)
         self.assertEqual(health["postings"]["default"], "live")
-        self.assertNotIn("SYNTHETIC", urllib.request.urlopen(self.base + "/", timeout=5).read().decode())
+        with urllib.request.urlopen(self.base + "/", timeout=5) as resp:
+            self.assertNotIn("SYNTHETIC", resp.read().decode())
 
     def test_no_web_route_fetches(self):
         for method in ("GET", "POST"):

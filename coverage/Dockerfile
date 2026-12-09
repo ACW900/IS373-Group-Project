@@ -12,7 +12,7 @@ RUN apt-get update \
     && mkdir -p /data && chown 10001:10001 /data
 
 WORKDIR /app
-COPY app.py fetch.py posting_store.py postings.py report.py skills.py ./
+COPY app.py fetch.py harness.py posting_store.py postings.py report.py skills.py ./
 COPY glassbox ./glassbox
 COPY static ./static
 COPY data/sources ./data/sources

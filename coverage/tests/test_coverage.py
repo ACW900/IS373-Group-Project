@@ -157,7 +157,8 @@ class Server(unittest.TestCase):
         self.assertEqual(data["sources"][0]["id"], "sample")
         self.assertIn("gap report", data["built"])
         self.assertIn("job posting fetch (Greenhouse, admin only)", data["built"])
-        self.assertIn("harness + run log", data["planned"])
+        self.assertIn("harness + run log (fixed plan, guardrails, claim check)", data["built"])
+        self.assertIn("model-chosen tool calls", data["planned"])
 
     def test_search_route(self):
         data = json.loads(self.get("/api/search?q=optimization")[2])

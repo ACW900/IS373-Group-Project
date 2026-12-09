@@ -1,6 +1,6 @@
 # Coverage: AI job finder (IS373 group project)
 
-The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). It has a **foundation** that imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side, and a **report** (issue #8) that ranks postings for a target role and shows skill coverage and gaps, each quoted from a posting. The **fetch tool** (issue #5) pulls current postings from 15 Greenhouse company boards into SQLite (`python3 app.py fetch`, admin only); the page's report runs only on those real postings. The SYNTHETIC fixtures P1–P5 are kept for the unit tests and eval reruns (`"data": "synthetic"` on `POST /api/report`); the page never shows them. The harness loop (#6) is **planned**.
+The app for our group project: an AI harness on a RAG app that finds current job postings, matches them to a resume, and reports skill coverage and gaps with every claim cited (plan: [group record](../README.md)). It has a **foundation** that imports source files, splits them into traceable passages, and compares keyword (BM25) with TF-IDF search side by side, and a **report** (issue #8) that ranks postings for a target role and shows skill coverage and gaps, each quoted from a posting. The **fetch tool** (issue #5) pulls current postings from 15 Greenhouse company boards into SQLite (`python3 app.py fetch`, admin only); the page's report runs only on those real postings. The SYNTHETIC fixtures P1–P5 are kept for the unit tests and eval reruns (`"data": "synthetic"` on `POST /api/report`); the page never shows them. Every report is one **harness** run (issue #6): fetch → search → compare → report inside guardrails (host allowlist, tool-call and model-call limits), with a run log the page shows and a check that drops any claim without a verbatim quote.
 
 - **Hosted:** https://coverage.trifffling.com (deployed by CI, see [DEPLOY.md](DEPLOY.md))
 - **Standard-library Python only.** No `pip install`, no model downloads.
@@ -16,6 +16,7 @@ Put source files (`.md` or `.txt`) in [`data/sources/`](data/sources/). It ships
 cd coverage
 python3 app.py                                  # http://localhost:8000
 python3 app.py fetch                            # fetch live postings into data/local/coverage.db (internet; ~15 s)
+python3 app.py run "data engineer" [resume.txt] # one harness run with its log (--live re-fetches first, --synthetic uses P1-P5)
 python3 -m unittest discover -s tests -v        # no key or internet needed
 ```
 
@@ -24,6 +25,7 @@ python3 -m unittest discover -s tests -v        # no key or internet needed
 ```text
 app.py               web server: /health, /api/status, /api/search, /api/sample-resume, POST /api/report, the page
 report.py            issue #8 tools: search (rank postings), compare (coverage + gaps with quotes), pay, report
+harness.py           issue #6 harness: fixed plan, guardrails, run log, claim check
 fetch.py             issue #5 fetch tool: Greenhouse → strip HTML → title filter → dedupe → store
 posting_store.py     issue #5 SQLite store for fetched postings and the fetch-run log
 data/boards.json     the Greenhouse boards we fetch and the title filter (tech roles, no senior titles)
@@ -52,7 +54,7 @@ The `glassbox/` engine and `tests/fake_gemini.py` are copied **unchanged** from 
 
 **Not copied:** the chat pipeline, answer generation, knowledge graph, the individual app's page, and all of its data (course handouts, Harbor Club fixtures, SQLite cache).
 
-**New for the group project:** `app.py`, `fetch.py`, `posting_store.py`, `tests/fake_greenhouse.py`, `static/` (page, styles, script), `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
+**New for the group project:** `app.py`, `fetch.py`, `posting_store.py`, `harness.py`, `tests/fake_greenhouse.py`, `static/` (page, styles, script), `tests/test_coverage.py` (the engine tests in it are adapted from the individual app), `Dockerfile`, `compose.yaml`, `DEPLOY.md`, and the CI workflow. `Dockerfile` and `compose.yaml` follow the individual app's hardened setup.
 
 ## Limits
 
