@@ -1,0 +1,263 @@
+{
+  "note": "Live Greenhouse postings fetched locally Dec 9, 2026 with `python app.py fetch` (same 15 boards and filter as the hosted site). Resume: SYNTHETIC R1. Before = TITLE_WEIGHT 0 (old ranking), after = TITLE_WEIGHT 3.",
+  "postings": 419,
+  "roles": {
+    "junior data engineer": {
+      "before": {
+        "top_titles": [
+          "Software Quality Assurance Engineer (Stripe)",
+          "Full Stack Engineer, Web Presence and Platform (Stripe)",
+          "Security Engineer - Incident Response (Squarespace)",
+          "Offensive Security Engineer (Stripe)",
+          "Machine Learning Engineer II, Responsible AI (Pinterest)"
+        ],
+        "score": {
+          "covered": 1,
+          "asked": 4,
+          "ratio": 0.25
+        },
+        "gaps": [
+          "AWS",
+          "GCP",
+          "Machine Learning"
+        ]
+      },
+      "after": {
+        "top_titles": [
+          "Data Engineer (Lyft)",
+          "Data Engineer (Lyft)",
+          "Data Engineer - Corporate Data, Analytics & AI (Lyft)",
+          "Data Analyst (Stripe)",
+          "Data Analyst (Stripe)"
+        ],
+        "score": {
+          "covered": 2,
+          "asked": 6,
+          "ratio": 0.33
+        },
+        "gaps": [
+          "CI/CD",
+          "AWS",
+          "Airflow",
+          "Spark"
+        ]
+      }
+    },
+    "data engineer": {
+      "before": {
+        "top_titles": [
+          "Software Engineer (m/w/d) (Flatiron Health)",
+          "Data Engineer (Lyft)",
+          "Data Analytics Engineer II (Pinterest)",
+          "Software Engineer, Stripe Data Pipeline (Stripe)",
+          "Operations Engineer II (Oscar Health)"
+        ],
+        "score": {
+          "covered": 2,
+          "asked": 3,
+          "ratio": 0.67
+        },
+        "gaps": [
+          "Airflow"
+        ]
+      },
+      "after": {
+        "top_titles": [
+          "Data Engineer (Lyft)",
+          "Data Engineer (Lyft)",
+          "Data Engineer - Corporate Data, Analytics & AI (Lyft)",
+          "Data Analyst (Stripe)",
+          "Data Analyst (Stripe)"
+        ],
+        "score": {
+          "covered": 2,
+          "asked": 6,
+          "ratio": 0.33
+        },
+        "gaps": [
+          "CI/CD",
+          "AWS",
+          "Airflow",
+          "Spark"
+        ]
+      }
+    },
+    "software engineer intern": {
+      "before": {
+        "top_titles": [
+          "Software Engineer, Intern (Stripe)",
+          "Software Engineer, Intern (Stripe)",
+          "Software Engineer, Intern (Summer or Winter) (Stripe)",
+          "IT Engineer Intern (Summer 2027), Early Career (Affirm)",
+          "Software Engineer, Intern (Summer) (Stripe)"
+        ],
+        "score": {
+          "covered": 0,
+          "asked": 2,
+          "ratio": 0.0
+        },
+        "gaps": [
+          "Java",
+          "JavaScript"
+        ]
+      },
+      "after": {
+        "top_titles": [
+          "Software Engineer, Intern (Stripe)",
+          "Software Engineer, Intern (Stripe)",
+          "Software Engineer, Intern (Summer) (Stripe)",
+          "Software Engineering Intern (Datadog)",
+          "Software Engineering Intern (Datadog)"
+        ],
+        "score": {
+          "covered": 0,
+          "asked": 3,
+          "ratio": 0.0
+        },
+        "gaps": [
+          "Java",
+          "JavaScript",
+          "Kubernetes"
+        ]
+      }
+    },
+    "data analyst": {
+      "before": {
+        "top_titles": [
+          "Data Analyst (Stripe)",
+          "Data Analyst (Stripe)",
+          "Credit Operations Analyst (Stripe)",
+          "Analytics Engineer (Stripe)",
+          "Renewals Analyst (Stripe)"
+        ],
+        "score": {
+          "covered": 2,
+          "asked": 4,
+          "ratio": 0.5
+        },
+        "gaps": [
+          "Spark",
+          "Tableau"
+        ]
+      },
+      "after": {
+        "top_titles": [
+          "Data Analyst (Stripe)",
+          "Data Analyst (Stripe)",
+          "Data Analyst, Intern (Stripe)",
+          "Finance and Strategy Data Analyst (Stripe)",
+          "AMER Data Analyst - Sales Strategy and Operations (Stripe)"
+        ],
+        "score": {
+          "covered": 2,
+          "asked": 3,
+          "ratio": 0.67
+        },
+        "gaps": [
+          "Spark"
+        ]
+      }
+    },
+    "security engineer": {
+      "before": {
+        "top_titles": [
+          "Security Engineer, Privy (Stripe)",
+          "Blockchain Security Engineer, Bridge (Stripe)",
+          "Security Engineer, Bridge (Stripe)",
+          "Security Engineer, New Grad (Stripe)",
+          "Cloud Security Engineer (Stripe)"
+        ],
+        "score": {
+          "covered": 1,
+          "asked": 5,
+          "ratio": 0.2
+        },
+        "gaps": [
+          "CI/CD",
+          "AWS",
+          "Azure",
+          "GCP"
+        ]
+      },
+      "after": {
+        "top_titles": [
+          "Security Engineer (Figma)",
+          "Security Engineer (Stripe)",
+          "Security Engineer, Privy (Stripe)",
+          "Security Engineer, Bridge (Stripe)",
+          "Cloud Security Engineer (Stripe)"
+        ],
+        "score": {
+          "covered": 1,
+          "asked": 4,
+          "ratio": 0.25
+        },
+        "gaps": [
+          "CI/CD",
+          "AWS",
+          "GCP"
+        ]
+      }
+    },
+    "it support": {
+      "before": {
+        "top_titles": [
+          "IT Support Engineer (Stripe)",
+          "Full Stack Engineer, Support Experience (Greater China Support) (Stripe)",
+          "Social Support Associate, Customer Care Operations (Lyft)",
+          "Support Specialist (Brex)",
+          "Social Media, Customer Support Associate (Includes Weekend Rotations) (Stripe)"
+        ],
+        "score": {
+          "covered": 0,
+          "asked": 0,
+          "ratio": 0.0
+        },
+        "gaps": []
+      },
+      "after": {
+        "top_titles": [
+          "IT Support Engineer (Stripe)",
+          "Support Specialist (Brex)",
+          "Product Support Specialist (Stripe)",
+          "Enterprise Support Specialist (Stripe)",
+          "Enterprise Support Specialist (Stripe)"
+        ],
+        "score": {
+          "covered": 1,
+          "asked": 1,
+          "ratio": 1.0
+        },
+        "gaps": []
+      }
+    }
+  },
+  "synthetic_junior_data_engineer": {
+    "before": {
+      "postings": [
+        "p1",
+        "p5",
+        "p2",
+        "p4"
+      ],
+      "score": {
+        "covered": 5,
+        "asked": 7,
+        "ratio": 0.71
+      }
+    },
+    "after": {
+      "postings": [
+        "p1",
+        "p5",
+        "p2",
+        "p4"
+      ],
+      "score": {
+        "covered": 5,
+        "asked": 7,
+        "ratio": 0.71
+      }
+    }
+  }
+}

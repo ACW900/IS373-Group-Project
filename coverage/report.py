@@ -23,6 +23,7 @@ from postings import doc_id, passages
 from skills import find_skills, load_skills, term_pattern
 
 MIN_POSTINGS = 2            # "asked" = mentioned by at least this many matching postings
+TITLE_WEIGHT = 3            # search(): a title match counts this many times a match anywhere else
 MAX_ROLE_CHARS = 200
 MAX_RESUME_CHARS = 20000
 QUOTE_CHARS = 160           # longest quote shown on the page
@@ -72,6 +73,10 @@ class Postings:
         # One BM25 document per posting: title + location + body, so a role like
         # "junior data engineer" can match the title even when the body doesn't repeat it.
         self.bm25 = BM25([f"{p['title']}. {p['location']}. {p['text']}" for p in postings])
+        # A second index over titles only. On the live postings (Dec 9) a rare query word
+        # found only in a few job descriptions ("junior") outranked postings titled
+        # "Data Engineer", so the title score counts TITLE_WEIGHT times in search().
+        self.title_bm25 = BM25([p["title"] for p in postings])
         self.mentions = {pid: self._mentions(pid) for pid in self.by_id}
 
     def _mentions(self, pid: str) -> dict[str, dict]:
@@ -95,14 +100,22 @@ class Postings:
         role = role.strip()[:MAX_ROLE_CHARS]
         k = max(1, min(int(k), 10))
         terms = set(tokenize(role))
+        if not terms:
+            return {"postings": []}
+        n = len(self.order)
+        full = {h["index"]: h for h in self.bm25.search(role, n)}
+        title = {h["index"]: h["score"] for h in self.title_bm25.search(role, n)}
+        score = {i: TITLE_WEIGHT * title.get(i, 0.0) + (full[i]["score"] if i in full else 0.0)
+                 for i in set(full) | set(title)}
         out = []
-        for hit in self.bm25.search(role, k) if terms else []:
-            pid = self.order[hit["index"]]
+        for i in sorted(score, key=lambda i: (-score[i], i))[:k]:
+            pid = self.order[i]
             p = self.by_id[pid]
             hit_passages = [c.id for c in self.passages[pid] if terms & set(tokenize(c.text))]
+            matched = full[i]["matched"] if i in full else sorted(terms & set(tokenize(p["title"])))
             out.append({"posting_id": pid, "company": p["company"], "title": p["title"],
-                        "url": p["url"], "score": round(hit["score"], 4), "method": "keyword (BM25)",
-                        "matched": hit["matched"], "passage_ids": hit_passages})
+                        "url": p["url"], "score": round(score[i], 4), "method": "keyword (BM25, title weighted)",
+                        "matched": matched, "passage_ids": hit_passages})
         return {"postings": out}
 
     def compare(self, resume_text: str, posting_ids: list[str]) -> dict:
