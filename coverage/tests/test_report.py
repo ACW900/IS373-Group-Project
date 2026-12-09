@@ -97,6 +97,17 @@ class SearchAndReport(unittest.TestCase):
         for p in found:
             self.assertTrue({"posting_id", "company", "title", "url", "score", "method", "passage_ids"} <= set(p))
 
+    def test_title_match_outranks_a_rare_word_in_the_body(self):
+        # Found on the live postings, Dec 9: "junior" appears in no title but in a few job
+        # descriptions, so plain BM25 put a QA job above postings titled "Data Engineer".
+        base = load_fixture_postings()[0]
+        data = {**base, "posting_id": "t-data", "title": "Data Engineer",
+                "text": "Build pipelines for the analytics team. Python and SQL."}
+        qa = {**base, "posting_id": "t-qa", "title": "Quality Assurance Engineer",
+              "text": "Mentor junior testers. Junior staff pair with you. Python and SQL."}
+        found = Postings([qa, data]).search("junior data engineer")["postings"]
+        self.assertEqual([p["posting_id"] for p in found], ["t-data", "t-qa"])
+
     def test_search_is_bounded(self):
         self.assertLessEqual(len(self.postings.search("data engineer", k=999)["postings"]), 10)
         self.assertEqual(self.postings.search("   ")["postings"], [])

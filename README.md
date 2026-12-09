@@ -217,6 +217,12 @@ Every part has an owner and a **different** reviewer. Agreed by both of us on De
 
 **Finding from E3:** a reader may expect the page's score to match the 0.75 in this record. The page should say the score covers only the postings listed. Possible fix after the peer test.
 
+**Dec 9 update: live postings and a ranking fix (`observed locally`)**
+- Dylan's [PR #16](https://github.com/ACW900/IS373-Group-Project/pull/16) (#5) put 423 real Greenhouse postings on the hosted site; the report now uses them by default. Synthetic P1–P5 stay for eval reruns.
+- **Problem found (Alex, Dec 9):** on the hosted site, "junior data engineer" returned a QA engineer, a full-stack engineer and a security engineer, but no data jobs, although 4 live postings are titled "Data Engineer". Cause: "junior" is in no title but in a few job descriptions, and BM25 gives a rare word a large weight.
+- **Change:** search scores the title on its own and counts it 3 times (`TITLE_WEIGHT`), plus the full-text score. New test: a posting titled "Data Engineer" must outrank one that only says "junior" in its body (fails with the old ranking, passes now).
+- **Result** on the same live postings, fetched locally Dec 9 ([before/after](evidence/2026-12-09/search-title-weight-before-after.json)): "junior data engineer" now returns Lyft's Data Engineer postings first; gaps for resume R1 are CI/CD, AWS, Airflow and Spark. "data analyst", "security engineer" and "it support" also put matching titles first. The synthetic results (E1–E6) are unchanged.
+
 **Peer test (real classmate, not coached; someone outside the team)**
 Task: "Open coverage.trifffling.com. Use the sample resume and the role 'junior data engineer'. What's one skill you're missing, and which posting asks for it?"
 
