@@ -67,6 +67,24 @@ class Check(Fixture):
             self.assertEqual(kept, [], text)
             self.assertTrue(dropped[0]["reason"].startswith(reason), (text, dropped))
 
+    def test_several_ids_in_one_bracket(self):
+        # Real Gemini output, Dec 10: one bracket holding several passage IDs.
+        airflow, aws = self.by_skill["Airflow"]["passage_id"], self.by_skill["AWS"]["passage_id"]
+        kept, dropped = self.check(f"The postings also look for missing skills such as Airflow and AWS [{airflow}, {aws}].")
+        self.assertEqual(dropped, [])
+        self.assertEqual(kept[0]["citations"], [airflow, aws])
+        self.assertEqual(kept[0]["text"], "The postings also look for missing skills such as Airflow and AWS.")
+
+    def test_punctuation_left_by_citations_is_tidied(self):
+        airflow, aws = self.by_skill["Airflow"]["passage_id"], self.by_skill["AWS"]["passage_id"]
+        kept, _ = self.check(f"These postings ask for Airflow and AWS, [{airflow}], [{aws}].")
+        self.assertEqual(kept[0]["text"], "These postings ask for Airflow and AWS.")
+        self.assertEqual(summary.tidy("skills like Java and Kubernetes,."), "skills like Java and Kubernetes.")
+
+    def test_ordinary_brackets_are_not_citations(self):
+        cites, bare = summary.citations("Experience with ETL [preferred] is a plus.")
+        self.assertEqual((cites, bare), ([], "Experience with ETL [preferred] is a plus."))
+
     def test_prompt_holds_only_quotes_and_skill_names(self):
         text = summary.prompt(ROLE, self.resume_skills, self.lines)
         self.assertNotIn(INJECTION, text)                  # the injected sentence isn't a skill quote (E6)

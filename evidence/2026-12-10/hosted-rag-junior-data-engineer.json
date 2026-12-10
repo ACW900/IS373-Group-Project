@@ -1,0 +1,509 @@
+{
+    "role": "junior data engineer",
+    "postings": [
+        {
+            "posting_id": "8931413002",
+            "company": "Lyft",
+            "title": "Data Engineer",
+            "url": "https://app.careerpuck.com/job-board/lyft/job/8931413002?gh_jid=8931413002",
+            "score": 12.0254,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-lyft-8931413002#1",
+                "s1-lyft-8931413002#2",
+                "s1-lyft-8931413002#3",
+                "s1-lyft-8931413002#5",
+                "s1-lyft-8931413002#6"
+            ],
+            "location": "Toronto, Canada",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-lyft-8931413002#11",
+                "quote": "The expected base pay range for this position in the Toronto area is CAD $108,000 - CAD $135,000, not inclusive of potential equity offering, bonus or benefits."
+            },
+            "skills": [
+                "Airflow",
+                "CI/CD",
+                "Java",
+                "Kafka",
+                "Linux",
+                "NoSQL",
+                "PostgreSQL",
+                "Python",
+                "SQL"
+            ]
+        },
+        {
+            "posting_id": "8662205002",
+            "company": "Lyft",
+            "title": "Data Engineer",
+            "url": "https://app.careerpuck.com/job-board/lyft/job/8662205002?gh_jid=8662205002",
+            "score": 11.9267,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-lyft-8662205002#2",
+                "s1-lyft-8662205002#3",
+                "s1-lyft-8662205002#4"
+            ],
+            "location": "Toronto, Canada",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-lyft-8662205002#9",
+                "quote": "The expected base pay range for this position in the Toronto area is CAD $108,000 - CAD $135,000, not inclusive of potential equity offering, bonus or benefits."
+            },
+            "skills": [
+                "AWS",
+                "Airflow",
+                "Data Modeling",
+                "ETL",
+                "Python",
+                "SQL",
+                "Spark"
+            ]
+        },
+        {
+            "posting_id": "8971624002",
+            "company": "Lyft",
+            "title": "Data Engineer - Corporate Data, Analytics & AI",
+            "url": "https://app.careerpuck.com/job-board/lyft/job/8971624002?gh_jid=8971624002",
+            "score": 11.0735,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "data",
+                "engineer"
+            ],
+            "passage_ids": [
+                "s1-lyft-8971624002#1",
+                "s1-lyft-8971624002#3",
+                "s1-lyft-8971624002#4",
+                "s1-lyft-8971624002#5"
+            ],
+            "location": "Toronto, Canada",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": true,
+                "passage_id": "s1-lyft-8971624002#10",
+                "quote": "The expected base pay range for this position in the Toronto area is CAD $108,000 - CAD $135,000, not inclusive of potential equity offering, bonus or benefits."
+            },
+            "skills": [
+                "AWS",
+                "Airflow",
+                "CI/CD",
+                "Python",
+                "SQL",
+                "Snowflake",
+                "Spark"
+            ]
+        },
+        {
+            "posting_id": "5416444",
+            "company": "Stripe",
+            "title": "Data Analyst",
+            "url": "https://stripe.com/jobs/search?gh_jid=5416444",
+            "score": 10.0981,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "data"
+            ],
+            "passage_ids": [
+                "s1-stripe-5416444#2",
+                "s1-stripe-5416444#3",
+                "s1-stripe-5416444#5",
+                "s1-stripe-5416444#6"
+            ],
+            "location": "Canada",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Python",
+                "SQL",
+                "Spark"
+            ]
+        },
+        {
+            "posting_id": "5601881",
+            "company": "Stripe",
+            "title": "Data Analyst",
+            "url": "https://stripe.com/jobs/search?gh_jid=5601881",
+            "score": 10.098,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "data"
+            ],
+            "passage_ids": [
+                "s1-stripe-5601881#2",
+                "s1-stripe-5601881#3",
+                "s1-stripe-5601881#5",
+                "s1-stripe-5601881#7"
+            ],
+            "location": "US",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Python",
+                "SQL",
+                "Spark"
+            ]
+        }
+    ],
+    "coverage": {
+        "covered": [
+            {
+                "skill": "Python",
+                "postings": [
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#6",
+                        "quote": "roles - Proficiency in at least one backend programming language (e.g., Python, Go, Java) - Good understanding of distributed systems, microservices, and"
+                    },
+                    {
+                        "posting_id": "8662205002",
+                        "passage_id": "s1-lyft-8662205002#4",
+                        "quote": "- Strong skills in Spark, Python (or similar scripting language), and SQL performance tuning - Experience"
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "quote": "- Proficiency in Python and SQL."
+                    },
+                    {
+                        "posting_id": "5416444",
+                        "passage_id": "s1-stripe-5416444#6",
+                        "quote": "reviews, and testing - Strong statistical knowledge - Working knowledge of Python - Experience creating leadership-level reporting, such as QBRs, MBRs -"
+                    },
+                    {
+                        "posting_id": "5601881",
+                        "passage_id": "s1-stripe-5601881#7",
+                        "quote": "reviews, and testing - Strong statistical knowledge - Working knowledge of Python - Experience creating leadership-level reporting, such as QBRs and MBRs -"
+                    }
+                ]
+            }
+        ],
+        "gaps": [
+            {
+                "skill": "SQL",
+                "postings": [
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#6",
+                        "quote": "understanding of distributed systems, microservices, and database design (SQL and NoSQL)."
+                    },
+                    {
+                        "posting_id": "8662205002",
+                        "passage_id": "s1-lyft-8662205002#3",
+                        "quote": "- Develop tools supporting self-service data pipeline management (ETL) - SQL and MapReduce job tuning to improve data processing performance - Write"
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "quote": "- Proficiency in Python and SQL."
+                    },
+                    {
+                        "posting_id": "5416444",
+                        "passage_id": "s1-stripe-5416444#5",
+                        "quote": "Engineering, Data Analyst, and Business Analyst roles - Proficiency in SQL - Proven ability to manage and deliver on multiple projects with great"
+                    },
+                    {
+                        "posting_id": "5601881",
+                        "passage_id": "s1-stripe-5601881#5",
+                        "quote": "Engineering, Data Analyst, and Business Analyst roles - Proficiency in SQL - Proven ability to manage and deliver on multiple projects with great"
+                    }
+                ]
+            },
+            {
+                "skill": "CI/CD",
+                "postings": [
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#5",
+                        "quote": "- Write clean, maintainable, and testable code following best practices (CI/CD, observability, code reviews)."
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "quote": "- Experience in applying software development practices to data, including testing and CI/CD."
+                    }
+                ]
+            },
+            {
+                "skill": "AWS",
+                "postings": [
+                    {
+                        "posting_id": "8662205002",
+                        "passage_id": "s1-lyft-8662205002#4",
+                        "quote": "(or similar scripting language), and SQL performance tuning - Experience with AWS, Hadoop/S3, Hive, Presto, Airflow, and related tools - Solid understanding of"
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "quote": "- 3+ years of experience in data engineering and data platforms, particularly with cloud technologies like AWS, Databricks, and Snowflake."
+                    }
+                ]
+            },
+            {
+                "skill": "Airflow",
+                "postings": [
+                    {
+                        "posting_id": "8931413002",
+                        "passage_id": "s1-lyft-8931413002#5",
+                        "quote": "- Work with orchestration frameworks (e.g., Airflow) to schedule and monitor reliable, production-grade data workflows."
+                    },
+                    {
+                        "posting_id": "8662205002",
+                        "passage_id": "s1-lyft-8662205002#4",
+                        "quote": "and SQL performance tuning - Experience with AWS, Hadoop/S3, Hive, Presto, Airflow, and related tools - Solid understanding of ETL processes, workflow"
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#4",
+                        "quote": "performance, and maintainability using Apache Airflow 2.0 and Astronomer."
+                    }
+                ]
+            },
+            {
+                "skill": "Spark",
+                "postings": [
+                    {
+                        "posting_id": "8662205002",
+                        "passage_id": "s1-lyft-8662205002#4",
+                        "quote": "- Strong skills in Spark, Python (or similar scripting language), and SQL performance tuning -"
+                    },
+                    {
+                        "posting_id": "8971624002",
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "quote": "- Experience with big data compute and storage technologies (e.g., Spark, Trino, Hive, Cloud Storage)."
+                    },
+                    {
+                        "posting_id": "5416444",
+                        "passage_id": "s1-stripe-5416444#6",
+                        "quote": "or software company - Experience with distributed data frameworks like Spark to write and debug data pipelines - Good understanding of development"
+                    },
+                    {
+                        "posting_id": "5601881",
+                        "passage_id": "s1-stripe-5601881#7",
+                        "quote": "or software company - Experience with distributed data frameworks like Spark to write and debug data pipelines - Good understanding of development"
+                    }
+                ]
+            }
+        ],
+        "score": {
+            "covered": 1,
+            "asked": 6,
+            "ratio": 0.17
+        }
+    },
+    "min_postings": 2,
+    "summary": {
+        "sentences": [
+            {
+                "text": "These postings commonly ask for skills like Python and SQL.",
+                "citations": [
+                    "s1-lyft-8971624002#5"
+                ],
+                "sources": [
+                    {
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "posting_id": "8971624002",
+                        "company": "Lyft",
+                        "title": "Data Engineer - Corporate Data, Analytics & AI",
+                        "url": "https://app.careerpuck.com/job-board/lyft/job/8971624002?gh_jid=8971624002",
+                        "quote": "- Proficiency in Python and SQL."
+                    }
+                ]
+            },
+            {
+                "text": "Your resume already shows Python.",
+                "citations": [
+                    "s1-lyft-8971624002#5"
+                ],
+                "sources": [
+                    {
+                        "passage_id": "s1-lyft-8971624002#5",
+                        "posting_id": "8971624002",
+                        "company": "Lyft",
+                        "title": "Data Engineer - Corporate Data, Analytics & AI",
+                        "url": "https://app.careerpuck.com/job-board/lyft/job/8971624002?gh_jid=8971624002",
+                        "quote": "- Proficiency in Python and SQL."
+                    }
+                ]
+            }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "skipped": null
+    },
+    "data": "Live Greenhouse postings: 423 tech roles from 15 company boards, fetched 2026-12-09",
+    "data_kind": "live",
+    "run": {
+        "log": [
+            {
+                "step": 1,
+                "tool": "fetch",
+                "input": {
+                    "mode": "stored"
+                },
+                "status": "ok",
+                "output_summary": {
+                    "postings": 423,
+                    "data": "Live Greenhouse postings: 423 tech roles from 15 company boards, fetched 2026-12-09"
+                },
+                "sources": [],
+                "ms": 0.0
+            },
+            {
+                "step": 2,
+                "tool": "search",
+                "input": {
+                    "role": "junior data engineer",
+                    "k": 5
+                },
+                "status": "ok",
+                "output_summary": {
+                    "postings": [
+                        "8931413002",
+                        "8662205002",
+                        "8971624002",
+                        "5416444",
+                        "5601881"
+                    ]
+                },
+                "sources": [
+                    "s1-lyft-8931413002#1",
+                    "s1-lyft-8931413002#2",
+                    "s1-lyft-8931413002#3",
+                    "s1-lyft-8931413002#5",
+                    "s1-lyft-8931413002#6",
+                    "s1-lyft-8662205002#2",
+                    "s1-lyft-8662205002#3",
+                    "s1-lyft-8662205002#4",
+                    "s1-lyft-8971624002#1",
+                    "s1-lyft-8971624002#3",
+                    "s1-lyft-8971624002#4",
+                    "s1-lyft-8971624002#5",
+                    "s1-stripe-5416444#2",
+                    "s1-stripe-5416444#3",
+                    "s1-stripe-5416444#5",
+                    "s1-stripe-5416444#6",
+                    "s1-stripe-5601881#2",
+                    "s1-stripe-5601881#3",
+                    "s1-stripe-5601881#5",
+                    "s1-stripe-5601881#7"
+                ],
+                "ms": 11.1
+            },
+            {
+                "step": 3,
+                "tool": "compare",
+                "input": {
+                    "posting_ids": [
+                        "8931413002",
+                        "8662205002",
+                        "8971624002",
+                        "5416444",
+                        "5601881"
+                    ],
+                    "resume_chars": 121
+                },
+                "status": "ok",
+                "output_summary": {
+                    "covered": 1,
+                    "gaps": 5,
+                    "score": {
+                        "covered": 1,
+                        "asked": 6,
+                        "ratio": 0.17
+                    }
+                },
+                "sources": [
+                    "s1-lyft-8931413002#6",
+                    "s1-lyft-8662205002#4",
+                    "s1-lyft-8971624002#5",
+                    "s1-stripe-5416444#6",
+                    "s1-stripe-5601881#7",
+                    "s1-lyft-8931413002#6",
+                    "s1-lyft-8662205002#3",
+                    "s1-lyft-8971624002#5",
+                    "s1-stripe-5416444#5",
+                    "s1-stripe-5601881#5",
+                    "s1-lyft-8931413002#5",
+                    "s1-lyft-8971624002#5",
+                    "s1-lyft-8662205002#4",
+                    "s1-lyft-8971624002#5",
+                    "s1-lyft-8931413002#5",
+                    "s1-lyft-8662205002#4",
+                    "s1-lyft-8971624002#4",
+                    "s1-lyft-8662205002#4",
+                    "s1-lyft-8971624002#5",
+                    "s1-stripe-5416444#6",
+                    "s1-stripe-5601881#7"
+                ],
+                "ms": 0.9
+            },
+            {
+                "step": 4,
+                "tool": "summarize",
+                "input": {},
+                "status": "ok",
+                "output_summary": {
+                    "sentences": 2,
+                    "dropped": 1,
+                    "evidence_quotes": 10,
+                    "model": "gemini-3.5-flash-lite"
+                },
+                "sources": [
+                    "s1-lyft-8971624002#5",
+                    "s1-lyft-8971624002#5"
+                ],
+                "ms": 810.6
+            },
+            {
+                "step": 5,
+                "tool": "report",
+                "input": {},
+                "status": "ok",
+                "output_summary": {
+                    "postings": 5,
+                    "with_pay": 3
+                },
+                "sources": [
+                    "s1-lyft-8931413002#11",
+                    "s1-lyft-8662205002#9",
+                    "s1-lyft-8971624002#10"
+                ],
+                "ms": 0.2
+            }
+        ],
+        "model_calls": 1,
+        "tool_calls": 5,
+        "stopped": null,
+        "dropped": [
+            {
+                "claim": "summary sentence",
+                "posting_id": null,
+                "passage_id": null,
+                "reason": "no citation",
+                "sentence": "However, the postings also look for missing skills such as SQL, CI/CD, AWS, Airflow, and Spark [s1-lyft-8931413002#6, s1-lyft-8931413002#5, s1-lyft-8662205002#4, s1-lyft-8971624002#4, s1-stripe-5416444#6]."
+            }
+        ]
+    }
+}
