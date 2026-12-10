@@ -1,0 +1,15 @@
+{
+    "status": "ok",
+    "commit": "b0020a2be55b20e37ee57807b1515adf275bf43a",
+    "built_at": "2026-12-10T04:20:16Z",
+    "has_key": true,
+    "sources": 0,
+    "passages": 0,
+    "postings": {
+        "live": 423,
+        "boards": 15,
+        "last_fetch": "2026-12-09T16:19:39+00:00",
+        "synthetic": 5,
+        "default": "live"
+    }
+}
