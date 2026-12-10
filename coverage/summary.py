@@ -17,7 +17,32 @@ from skills import find_skills
 
 MAX_QUOTES = 24                 # evidence lines sent to the model
 MAX_SENTENCES = 4
-CITATION = re.compile(r"\[([a-z0-9]+-[a-z0-9_-]+-[A-Za-z0-9]+#\d+)\]")
+PASSAGE_ID = re.compile(r"[a-z0-9]+-[a-z0-9_-]+-[A-Za-z0-9]+#\d+")
+BRACKET = re.compile(r"\[([^\[\]]{1,600})\]")
+
+
+def citations(sentence: str) -> tuple[list[str], str]:
+    """Passage IDs cited in a sentence, and the sentence without them. Accepts one ID per bracket,
+    [a][b], or several in one bracket, [a, b; c] (Gemini writes both)."""
+    cites: list[str] = []
+
+    def take(m: re.Match) -> str:
+        parts = [x for x in re.split(r"[\s,;]+", m.group(1)) if x]
+        if parts and all(PASSAGE_ID.fullmatch(x) for x in parts):
+            cites.extend(parts)
+            return ""
+        return m.group(0)          # an ordinary bracket, not a citation
+    bare = BRACKET.sub(take, sentence)
+    return cites, tidy(bare)
+
+
+def tidy(text: str) -> str:
+    """Fix the spacing and punctuation left where citations were removed ("Kubernetes,." -> "Kubernetes.")."""
+    text = re.sub(r"\s{2,}", " ", text)
+    text = re.sub(r"\s+([.,;:!?])", r"\1", text)
+    text = re.sub(r"[,;:]+(?=[.!?]|$)", "", text.strip())
+    text = re.sub(r"([,;:])\1+", r"\1", text)
+    return text.strip()
 NUMBER = re.compile(r"\$?\d[\d,.]*%?")
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“])")
 
@@ -62,8 +87,7 @@ def check(text: str, lines: list[dict], resume_skills: list[str], passage_text: 
     allowed = {e["passage_id"] for e in lines}
     kept, dropped = [], []
     for sentence in [s.strip() for s in SENTENCE.split(text.strip()) if s.strip()][:MAX_SENTENCES + 2]:
-        cites = CITATION.findall(sentence)
-        bare = CITATION.sub("", sentence)
+        cites, bare = citations(sentence)
         if not cites:
             dropped.append({"sentence": sentence, "reason": "no citation"})
             continue
@@ -83,7 +107,7 @@ def check(text: str, lines: list[dict], resume_skills: list[str], passage_text: 
             continue
         cites = list(dict.fromkeys(cites))
         by_id = {e["passage_id"]: e for e in lines}
-        kept.append({"text": re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s{2,}", " ", bare)).strip(),
+        kept.append({"text": bare,
                      "citations": cites,
                      "sources": [{k: by_id[c][k] for k in ("passage_id", "posting_id", "company", "title", "url", "quote")}
                                  for c in cites]})

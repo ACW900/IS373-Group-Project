@@ -1,0 +1,392 @@
+{
+    "role": "software engineer intern",
+    "postings": [
+        {
+            "posting_id": "8130883",
+            "company": "Stripe",
+            "title": "Software Engineer, Intern",
+            "url": "https://stripe.com/jobs/search?gh_jid=8130883",
+            "score": 17.4199,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "software",
+                "engineer",
+                "intern"
+            ],
+            "passage_ids": [
+                "s1-stripe-8130883#5",
+                "s1-stripe-8130883#6"
+            ],
+            "location": "Singapore",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Java",
+                "JavaScript"
+            ]
+        },
+        {
+            "posting_id": "8130807",
+            "company": "Stripe",
+            "title": "Software Engineer, Intern",
+            "url": "https://stripe.com/jobs/search?gh_jid=8130807",
+            "score": 17.4178,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "software",
+                "engineer",
+                "intern"
+            ],
+            "passage_ids": [
+                "s1-stripe-8130807#5",
+                "s1-stripe-8130807#6"
+            ],
+            "location": "Bucharest; London",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Java",
+                "JavaScript"
+            ]
+        },
+        {
+            "posting_id": "8128745",
+            "company": "Stripe",
+            "title": "Software Engineer, Intern (Summer)",
+            "url": "https://stripe.com/jobs/search?gh_jid=8128745",
+            "score": 16.0337,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "software",
+                "engineer",
+                "intern"
+            ],
+            "passage_ids": [
+                "s1-stripe-8128745#5",
+                "s1-stripe-8128745#6"
+            ],
+            "location": "San Francisco, Seattle, New York City; Toronto",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Java",
+                "JavaScript"
+            ]
+        },
+        {
+            "posting_id": "8114161",
+            "company": "Datadog",
+            "title": "Software Engineering Intern",
+            "url": "https://careers.datadoghq.com/detail/8114161/?gh_jid=8114161",
+            "score": 15.3307,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "software",
+                "intern"
+            ],
+            "passage_ids": [
+                "s1-datadog-8114161#1",
+                "s1-datadog-8114161#3",
+                "s1-datadog-8114161#4",
+                "s1-datadog-8114161#5"
+            ],
+            "location": "Madrid, Spain",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Kubernetes"
+            ]
+        },
+        {
+            "posting_id": "8114186",
+            "company": "Datadog",
+            "title": "Software Engineering Intern",
+            "url": "https://careers.datadoghq.com/detail/8114186/?gh_jid=8114186",
+            "score": 15.3222,
+            "method": "keyword (BM25, title weighted)",
+            "matched": [
+                "software",
+                "intern"
+            ],
+            "passage_ids": [
+                "s1-datadog-8114186#1",
+                "s1-datadog-8114186#3",
+                "s1-datadog-8114186#4",
+                "s1-datadog-8114186#5"
+            ],
+            "location": "Paris, France",
+            "fetched_at": "2026-12-09",
+            "source_id": "S1",
+            "pay": {
+                "stated": false,
+                "text": "not stated in the posting"
+            },
+            "skills": [
+                "Kubernetes"
+            ]
+        }
+    ],
+    "coverage": {
+        "covered": [],
+        "gaps": [
+            {
+                "skill": "Java",
+                "postings": [
+                    {
+                        "posting_id": "8130883",
+                        "passage_id": "s1-stripe-8130883#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "posting_id": "8130807",
+                        "passage_id": "s1-stripe-8130807#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "posting_id": "8128745",
+                        "passage_id": "s1-stripe-8128745#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    }
+                ]
+            },
+            {
+                "skill": "JavaScript",
+                "postings": [
+                    {
+                        "posting_id": "8130883",
+                        "passage_id": "s1-stripe-8130883#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "posting_id": "8130807",
+                        "passage_id": "s1-stripe-8130807#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "posting_id": "8128745",
+                        "passage_id": "s1-stripe-8128745#8",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    }
+                ]
+            },
+            {
+                "skill": "Kubernetes",
+                "postings": [
+                    {
+                        "posting_id": "8114161",
+                        "passage_id": "s1-datadog-8114161#1",
+                        "quote": "Whether you\u2019re interested in distributed systems, Kubernetes, AI-powered products like Bits AI, or developer platform tooling, you\u2019ll"
+                    },
+                    {
+                        "posting_id": "8114186",
+                        "passage_id": "s1-datadog-8114186#1",
+                        "quote": "Whether you\u2019re interested in distributed systems, Kubernetes, AI-powered products like Bits AI, or developer platform tooling, you\u2019ll"
+                    }
+                ]
+            }
+        ],
+        "score": {
+            "covered": 0,
+            "asked": 3,
+            "ratio": 0.0
+        }
+    },
+    "min_postings": 2,
+    "summary": {
+        "sentences": [
+            {
+                "text": "These postings commonly ask for skills like Java and Kubernetes,.",
+                "citations": [
+                    "s1-stripe-8130883#8",
+                    "s1-datadog-8114161#1"
+                ],
+                "sources": [
+                    {
+                        "passage_id": "s1-stripe-8130883#8",
+                        "posting_id": "8130883",
+                        "company": "Stripe",
+                        "title": "Software Engineer, Intern",
+                        "url": "https://stripe.com/jobs/search?gh_jid=8130883",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "passage_id": "s1-datadog-8114161#1",
+                        "posting_id": "8114161",
+                        "company": "Datadog",
+                        "title": "Software Engineering Intern",
+                        "url": "https://careers.datadoghq.com/detail/8114161/?gh_jid=8114161",
+                        "quote": "Whether you\u2019re interested in distributed systems, Kubernetes, AI-powered products like Bits AI, or developer platform tooling, you\u2019ll"
+                    }
+                ]
+            },
+            {
+                "text": "Your resume already shows abilities in tools like Docker and Python, but it does not mention Java or Kubernetes,.",
+                "citations": [
+                    "s1-stripe-8130883#8",
+                    "s1-datadog-8114161#1"
+                ],
+                "sources": [
+                    {
+                        "passage_id": "s1-stripe-8130883#8",
+                        "posting_id": "8130883",
+                        "company": "Stripe",
+                        "title": "Software Engineer, Intern",
+                        "url": "https://stripe.com/jobs/search?gh_jid=8130883",
+                        "quote": "We work mostly in Ruby, Java, Javascript, Go, and Scala."
+                    },
+                    {
+                        "passage_id": "s1-datadog-8114161#1",
+                        "posting_id": "8114161",
+                        "company": "Datadog",
+                        "title": "Software Engineering Intern",
+                        "url": "https://careers.datadoghq.com/detail/8114161/?gh_jid=8114161",
+                        "quote": "Whether you\u2019re interested in distributed systems, Kubernetes, AI-powered products like Bits AI, or developer platform tooling, you\u2019ll"
+                    }
+                ]
+            }
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "skipped": null
+    },
+    "data": "Live Greenhouse postings: 423 tech roles from 15 company boards, fetched 2026-12-09",
+    "data_kind": "live",
+    "run": {
+        "log": [
+            {
+                "step": 1,
+                "tool": "fetch",
+                "input": {
+                    "mode": "stored"
+                },
+                "status": "ok",
+                "output_summary": {
+                    "postings": 423,
+                    "data": "Live Greenhouse postings: 423 tech roles from 15 company boards, fetched 2026-12-09"
+                },
+                "sources": [],
+                "ms": 0.0
+            },
+            {
+                "step": 2,
+                "tool": "search",
+                "input": {
+                    "role": "software engineer intern",
+                    "k": 5
+                },
+                "status": "ok",
+                "output_summary": {
+                    "postings": [
+                        "8130883",
+                        "8130807",
+                        "8128745",
+                        "8114161",
+                        "8114186"
+                    ]
+                },
+                "sources": [
+                    "s1-stripe-8130883#5",
+                    "s1-stripe-8130883#6",
+                    "s1-stripe-8130807#5",
+                    "s1-stripe-8130807#6",
+                    "s1-stripe-8128745#5",
+                    "s1-stripe-8128745#6",
+                    "s1-datadog-8114161#1",
+                    "s1-datadog-8114161#3",
+                    "s1-datadog-8114161#4",
+                    "s1-datadog-8114161#5",
+                    "s1-datadog-8114186#1",
+                    "s1-datadog-8114186#3",
+                    "s1-datadog-8114186#4",
+                    "s1-datadog-8114186#5"
+                ],
+                "ms": 5.5
+            },
+            {
+                "step": 3,
+                "tool": "compare",
+                "input": {
+                    "posting_ids": [
+                        "8130883",
+                        "8130807",
+                        "8128745",
+                        "8114161",
+                        "8114186"
+                    ],
+                    "resume_chars": 121
+                },
+                "status": "ok",
+                "output_summary": {
+                    "covered": 0,
+                    "gaps": 3,
+                    "score": {
+                        "covered": 0,
+                        "asked": 3,
+                        "ratio": 0.0
+                    }
+                },
+                "sources": [
+                    "s1-stripe-8130883#8",
+                    "s1-stripe-8130807#8",
+                    "s1-stripe-8128745#8",
+                    "s1-stripe-8130883#8",
+                    "s1-stripe-8130807#8",
+                    "s1-stripe-8128745#8",
+                    "s1-datadog-8114161#1",
+                    "s1-datadog-8114186#1"
+                ],
+                "ms": 1.0
+            },
+            {
+                "step": 4,
+                "tool": "summarize",
+                "input": {},
+                "status": "ok",
+                "output_summary": {
+                    "sentences": 2,
+                    "dropped": 0,
+                    "evidence_quotes": 5,
+                    "model": "gemini-3.5-flash-lite"
+                },
+                "sources": [
+                    "s1-stripe-8130883#8",
+                    "s1-datadog-8114161#1",
+                    "s1-stripe-8130883#8",
+                    "s1-datadog-8114161#1"
+                ],
+                "ms": 665.4
+            },
+            {
+                "step": 5,
+                "tool": "report",
+                "input": {},
+                "status": "ok",
+                "output_summary": {
+                    "postings": 5,
+                    "with_pay": 0
+                },
+                "sources": [],
+                "ms": 0.2
+            }
+        ],
+        "model_calls": 1,
+        "tool_calls": 5,
+        "stopped": null,
+        "dropped": []
+    }
+}
