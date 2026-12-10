@@ -9,6 +9,9 @@ How a run works:
     → repeat until the planner returns None, then CHECK every claim in the report
 
 v1 (Improve, Dec 10) uses FixedPlan: fetch → search → compare → report, with 0 model calls.
+With a Gemini key, FixedPlan(summarize=True) adds the generation step of the RAG flow before
+report: summarize writes 2-3 sentences from the retrieved quotes only (summary.py), using exactly
+1 model call, and every sentence is checked against the passages it cites.
 For Demo Day a model-driven planner can replace FixedPlan: it gets the same tool specs
 (TOOL_SPECS, in function-calling form) and returns the same step dicts, so the tools,
 guardrails, log and claim check stay exactly as they are.
@@ -28,7 +31,9 @@ import time
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+import summary as summary_step
 from report import MIN_POSTINGS, NOT_STATED, Postings
+from skills import find_skills
 
 ALLOWED_HOSTS = frozenset({"boards-api.greenhouse.io"})
 
@@ -52,6 +57,10 @@ TOOL_SPECS = [
                     "posting ID, passage ID and verbatim quote.",
      "parameters": {"type": "object", "properties": {
          "posting_ids": {"type": "array", "items": {"type": "string"}}}, "required": ["posting_ids"]}},
+    {"name": "summarize",
+     "description": "Write a 2-3 sentence summary for the student from the compare quotes only, every sentence "
+                    "citing a passage ID; sentences that fail the citation check are dropped.",
+     "parameters": {"type": "object", "properties": {}}},
     {"name": "report",
      "description": "Assemble the answer from the search and compare outputs, with pay quoted or "
                     "'not stated in the posting'.",
@@ -101,11 +110,13 @@ class Guardrails:
 class FixedPlan:
     """v1: the same four steps every time, decided before any posting is read."""
 
-    def __init__(self, role: str, k: int = 5, fetch_mode: str = "stored", boards: list[str] | None = None):
+    def __init__(self, role: str, k: int = 5, fetch_mode: str = "stored", boards: list[str] | None = None,
+                 summarize: bool = False):
         self.steps = [
             {"tool": "fetch", "input": {"mode": fetch_mode, **({"boards": boards} if boards else {})}},
             {"tool": "search", "input": {"role": role, "k": k}},
             {"tool": "compare", "input": {"posting_ids": "<from search>"}},
+            *([{"tool": "summarize", "input": {}}] if summarize else []),
             {"tool": "report", "input": {}},
         ]
 
@@ -123,18 +134,23 @@ class FixedPlan:
 
 class Harness:
     def __init__(self, postings: Postings, limits: Limits | None = None, live_fetch=None, reload=None,
-                 fetch_base_url: str = "https://boards-api.greenhouse.io/v1/boards/", data_label: str = ""):
+                 fetch_base_url: str = "https://boards-api.greenhouse.io/v1/boards/", data_label: str = "",
+                 generate=None, model_name: str = ""):
         """`live_fetch(boards, allowed_hosts, base_url)` is the admin fetch (fetch.fetch) and `reload()`
         rebuilds Postings after it; live_fetch=None means this harness may only use stored postings,
-        which is how the web server builds it."""
+        which is how the web server builds it. `generate(system, user) -> str` is the model call
+        (Gemini.generate_text); None means summarize is skipped."""
         self.postings = postings
         self.reload = reload
         self.limits = limits or Limits()
         self.live_fetch = live_fetch
         self.fetch_base_url = fetch_base_url
         self.data_label = data_label
-        self.tools = {"fetch": self._fetch, "search": self._search,
-                      "compare": self._compare, "report": self._report}
+        self.generate = generate
+        self.model_name = model_name
+        self.no_model_reason = "no AI model configured"
+        self.tools = {"fetch": self._fetch, "search": self._search, "compare": self._compare,
+                      "summarize": self._summarize, "report": self._report}
 
     # Each tool: (input, state) -> (output, output_summary, sources)
 
@@ -161,6 +177,35 @@ class Harness:
         sources = [c["passage_id"] for item in out["covered"] + out["gaps"] for c in item["postings"]]
         return out, {"covered": len(out["covered"]), "gaps": len(out["gaps"]), "score": out["score"]}, sources
 
+    def _summarize(self, inp: dict, state: dict):
+        """Augment + generate + check. Never stops the run: a skipped or failed summary just leaves it out."""
+        def skip(reason: str):
+            out = {"sentences": [], "dropped": [], "skipped": reason, "model": self.model_name}
+            return out, {"skipped": reason}, []
+        compare = state["outputs"].get("compare")
+        if not state["resume"] or not compare or not (compare["covered"] or compare["gaps"]):
+            return skip("nothing to summarize (no resume or no skills asked by 2+ postings)")
+        if self.generate is None:
+            return skip(self.no_model_reason)
+        try:
+            state["guard"].model_call()
+        except Stop as e:
+            return skip(str(e))
+        lines = summary_step.evidence(compare, self.postings)
+        resume_skills = sorted(find_skills(state["resume"], self.postings.skills))
+        try:
+            text = self.generate(summary_step.SYSTEM, summary_step.prompt(state["role"], resume_skills, lines))
+        except Exception as e:   # noqa: BLE001 - a model outage must not break the report
+            return skip(f"model error: {str(e)[:160]}")
+        passage_text = {c.id: c.text for e in lines for c in self.postings.passages[e["posting_id"]]
+                        if c.id == e["passage_id"]}
+        kept, dropped = summary_step.check(text, lines, resume_skills, passage_text, self.postings.skills)
+        out = {"sentences": kept, "dropped": dropped, "skipped": None, "model": self.model_name,
+               "evidence": len(lines)}
+        sources = [c for s in kept for c in s["citations"]]
+        return out, {"sentences": len(kept), "dropped": len(dropped), "evidence_quotes": len(lines),
+                     "model": self.model_name}, sources
+
     def _report(self, inp: dict, state: dict):
         found = [dict(p) for p in state["outputs"].get("search", {"postings": []})["postings"]]
         for card in found:
@@ -170,6 +215,9 @@ class Harness:
                         skills=sorted(self.postings.mentions[card["posting_id"]]))
         coverage = state["outputs"].get("compare") if state["resume"] and found else None
         out = {"role": state["role"], "postings": found, "coverage": coverage, "min_postings": MIN_POSTINGS}
+        if "summarize" in state["outputs"]:
+            s = state["outputs"]["summarize"]
+            out["summary"] = {"sentences": s["sentences"], "model": s["model"], "skipped": s["skipped"]}
         sources = [c["pay"]["passage_id"] for c in found if c["pay"].get("stated")]
         return out, {"postings": len(found), "with_pay": len(sources)}, sources
 
@@ -202,6 +250,9 @@ class Harness:
         dropped: list[dict] = []
         if report is not None and stopped is None:
             report, dropped = self.check_claims(report)
+            for d in state["outputs"].get("summarize", {}).get("dropped", []):
+                dropped.append({"claim": "summary sentence", "posting_id": None, "passage_id": None,
+                                "reason": d["reason"], "sentence": d["sentence"]})
         return {"report": report if stopped is None else None, "log": state["log"],
                 "model_calls": state["guard"].model_calls, "tool_calls": state["guard"].tool_calls,
                 "stopped": stopped, "dropped": dropped}

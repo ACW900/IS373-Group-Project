@@ -58,7 +58,7 @@ class Plan(unittest.TestCase):
 
     def test_tool_specs_match_the_tools(self):
         # A model-driven planner (Demo Day) gets these specs; each must name a real tool.
-        self.assertEqual(TOOL_NAMES, ["fetch", "search", "compare", "report"])
+        self.assertEqual(TOOL_NAMES, ["fetch", "search", "compare", "summarize", "report"])
         self.assertEqual(set(TOOL_NAMES), set(Harness(self.postings).tools))
         for spec in TOOL_SPECS:
             self.assertEqual(spec["parameters"]["type"], "object")

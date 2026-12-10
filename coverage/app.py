@@ -37,7 +37,8 @@ from glassbox.bm25 import BM25
 from glassbox.chunking import Chunk, Document, chunk_documents, load_documents
 from glassbox.config import DATA, ROOT, get_settings
 from glassbox.vectors import TfidfEmbedder, rank_by_similarity
-from harness import FixedPlan, Harness
+from glassbox.gemini import Gemini
+from harness import FixedPlan, Harness, Limits
 from posting_store import PostingStore
 from postings import load_fixture_postings, load_fixture_resume
 from report import MAX_RESUME_CHARS, MAX_ROLE_CHARS, Postings
@@ -49,6 +50,48 @@ RELEASE = {"commit": os.environ.get("COMMIT_SHA", "local"), "built_at": os.envir
 MAX_QUERY_CHARS = 500
 MAX_BODY_BYTES = 64 * 1024   # role + resume as JSON; anything bigger is refused
 settings = get_settings()
+
+
+class ModelBudget:
+    """Caps Gemini calls from the public page so visitors can't use up the free quota: at most
+    `per_minute` calls in any 60 seconds and `per_day` per UTC day. Over the cap, the report is
+    shown without the AI summary and the run log says why."""
+
+    def __init__(self, per_minute: int = 8, per_day: int = 300):
+        self.per_minute, self.per_day = per_minute, per_day
+        self.recent: list[float] = []
+        self.day, self.today_count = "", 0
+        self.lock = threading.Lock()
+
+    def take(self) -> bool:
+        import time
+        now = time.time()
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        with self.lock:
+            self.recent = [t for t in self.recent if now - t < 60]
+            if day != self.day:
+                self.day, self.today_count = day, 0
+            if len(self.recent) >= self.per_minute or self.today_count >= self.per_day:
+                return False
+            self.recent.append(now)
+            self.today_count += 1
+            return True
+
+
+BUDGET = ModelBudget(int(os.environ.get("SUMMARY_PER_MINUTE", "8")), int(os.environ.get("SUMMARY_PER_DAY", "300")))
+
+
+def make_harness(postings: Postings, label: str) -> tuple[Harness, bool]:
+    """A web harness: stored postings only, plus the Gemini summary step when a key is set and the
+    budget allows one more call."""
+    if settings.has_key and BUDGET.take():
+        client = Gemini(settings)
+        generate = lambda system, user: client.generate_text(system, user, max_tokens=600, json_mode=False)  # noqa: E731
+        return Harness(postings, Limits(max_model_calls=1), data_label=label, generate=generate,
+                       model_name=settings.chat_model), True
+    harness = Harness(postings, data_label=label)
+    harness.no_model_reason = "AI summary paused: too many requests right now, try again in a minute"
+    return harness, settings.has_key
 
 
 @dataclass
@@ -71,7 +114,8 @@ class Index:
             "has_key": settings.has_key,
             "built": ["import", "chunking", "keyword search (BM25)", "TF-IDF vector search",
                       "skill coverage", "gap report", "job posting fetch (Greenhouse, admin only)",
-                      "harness + run log (fixed plan, guardrails, claim check)"],
+                      "harness + run log (fixed plan, guardrails, claim check)",
+                      "AI summary from retrieved quotes (Gemini, citation-checked; on when a key is set)"],
             "planned": ["meaning-based (vector) ranking", "model-chosen tool calls"],
             "postings": postings_status(),
         }
@@ -251,7 +295,8 @@ class Handler(BaseHTTPRequestHandler):
         if picked is None:
             return self._json({"error": NO_POSTINGS}, 503)
         postings, kind, label = picked
-        run = Harness(postings, data_label=label).run(role, resume)   # stored postings only: no network
+        harness, wanted_summary = make_harness(postings, label)    # stored postings only: no network fetch
+        run = harness.run(role, resume, FixedPlan(role, summarize=wanted_summary))
         trace = {k: run[k] for k in ("log", "model_calls", "tool_calls", "stopped", "dropped")}
         if run["stopped"]:
             return self._json({"error": f"The run stopped: {run['stopped']}", "run": trace}, 500)
@@ -297,15 +342,23 @@ def run_command(args: list[str]) -> int:
     live = None
     if "--live" in flags:
         live = lambda boards, hosts, base: fetch(boards, store=store, allowed_hosts=hosts, base_url=base)  # noqa: E731
-    harness = Harness(postings or Postings([]), live_fetch=live, reload=lambda: Postings(store.load()),
-                      data_label=label)
-    run = harness.run(role, resume, FixedPlan(role, fetch_mode="live" if "--live" in flags else "stored"))
+    generate = None
+    if settings.has_key:
+        client = Gemini(settings)
+        generate = lambda system, user: client.generate_text(system, user, max_tokens=600, json_mode=False)  # noqa: E731
+    harness = Harness(postings or Postings([]), Limits(max_model_calls=1 if generate else 0), live_fetch=live,
+                      reload=lambda: Postings(store.load()), data_label=label, generate=generate,
+                      model_name=settings.chat_model)
+    run = harness.run(role, resume, FixedPlan(role, fetch_mode="live" if "--live" in flags else "stored",
+                                              summarize=generate is not None))
     for e in run["log"]:
         print(f"  {e['step']}. {e['tool']:8} {e['status']:8} {e['ms']:7.1f} ms  in={e['input']}  out={e['output_summary']}"
               f"  sources={len(e['sources'])}")
     print(json.dumps({k: run[k] for k in ("model_calls", "tool_calls", "stopped", "dropped")}))
     if run["report"] and run["report"]["coverage"]:
         print("score:", run["report"]["coverage"]["score"])
+    for sentence in (run["report"] or {}).get("summary", {}).get("sentences", []):
+        print("summary:", sentence["text"], sentence["citations"])
     return 1 if run["stopped"] else 0
 
 

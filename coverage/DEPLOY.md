@@ -69,6 +69,20 @@ journalctl -u coverage-fetch.service -n 25 --no-pager   # what the last fetch di
 
 It makes one request a second to `boards-api.greenhouse.io` (public, no key) and prints added / updated / removed counts per board. A board that fails keeps its stored postings, and the exit code is 1. The server notices the new fetch on its next request and rebuilds its index in the background (a few seconds), so no restart is needed. Postings survive image updates because they live on the volume. Run it again whenever you want fresher postings: re-fetching keeps the count stable and drops postings that closed.
 
+## Gemini key (AI summary)
+
+The summary step runs only when `/opt/coverage-checker/secrets/gemini_api_key` holds a key. Use a key made for this server only (Google AI Studio), ideally restricted to the Generative Language API and the droplet's IP. Type it at a hidden prompt so it never appears on screen or in shell history, then restart so the app reads it:
+
+```bash
+cd /opt/coverage-checker
+read -rsp "Gemini key: " K; echo; printf '%s' "$K" | sudo tee secrets/gemini_api_key >/dev/null; unset K
+sudo chown 10001:10001 secrets/gemini_api_key && sudo chmod 400 secrets/gemini_api_key
+sudo docker compose up -d --force-recreate prod
+curl -s http://127.0.0.1:8094/health                 # "has_key": true
+```
+
+The public page makes at most 1 Gemini call per search, 8 a minute and 300 a day (`SUMMARY_PER_MINUTE`, `SUMMARY_PER_DAY` in `.env`). Over the cap, or if Gemini fails, the report still shows, without the summary, and the run log says why.
+
 ## Automatic updates (systemd timer)
 
 Every 5 minutes, a systemd timer on the droplet pulls `:prod` and restarts the container **only if the image changed**. So a merge to `main` is live within about 5 minutes of CI going green. GitHub still has no SSH key to the server, and nothing extra runs with access to the Docker socket. The units are in [`deploy/`](deploy/).
