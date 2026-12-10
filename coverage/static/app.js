@@ -121,6 +121,40 @@ function showDataNotice(kind, label) {
     kind === "live" ? `${label}. Quotes are short excerpts; open the posting for the full text.` : label));
 }
 
+// ---- AI summary (RAG generation step) ----
+function renderSummary(sm) {
+  const box = $("ai-summary"), body = $("ai-summary-body");
+  body.textContent = "";
+  if (!sm) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!sm.sentences.length) {
+    body.append(emptyState("No summary this time", sm.skipped || "The model's sentences didn't pass the citation check, so none are shown."));
+    return;
+  }
+  const refs = [];
+  const para = el("p", "summary-text");
+  sm.sentences.forEach((s) => {
+    para.append(document.createTextNode(s.text + " "));
+    s.sources.forEach((src) => {
+      let n = refs.findIndex((r) => r.passage_id === src.passage_id) + 1;
+      if (!n) { refs.push(src); n = refs.length; }
+      para.append(el("sup", "mono", `[${n}]`));
+    });
+    para.append(document.createTextNode(" "));
+  });
+  body.append(para);
+  const list = el("ol", "summary-refs");
+  refs.forEach((src) => {
+    const li = el("li");
+    li.append(el("span", null, `${src.company}, ${src.title}: `), el("q", null, src.quote), document.createTextNode(" "));
+    if (src.url) { const a = el("a", "mono", src.passage_id); a.href = src.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); }
+    else li.append(el("span", "mono", src.passage_id));
+    list.append(li);
+  });
+  body.append(list);
+  $("ai-summary-sub").textContent = `Written by ${sm.model} from the quoted passages only. Every sentence cites a passage; sentences that don't are removed before you see them.`;
+}
+
 // ---- run log (issue #6) ----
 function describe(v) {
   if (v == null) return "";
@@ -192,6 +226,7 @@ $("search-form").addEventListener("submit", async (e) => {
     renderRun(data.run);
     if (!res.ok) throw new Error(data.error || "error");
     renderReport(data);
+    renderSummary(data.summary);
   } catch (err) {
     $("matches").replaceChildren(emptyState("Something went wrong",
       err.message && err.message !== "error" ? err.message : "The server didn't answer. Try again in a moment."));
